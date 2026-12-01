@@ -105,6 +105,27 @@
 .linkish { border: 0; background: none; color: #2f6fb5; font: inherit; font-weight: 700; cursor: pointer; padding: 0; }
 [hidden] { display: none !important; }
 
+/* iPhone : un champ date/heure vide garde une largeur minimale et déborde sur la
+   colonne voisine. On le force à la largeur de sa colonne. */
+.rcard input[type=date], .rcard input[type=time], .rform input[type=date], .rform input[type=time] {
+  -webkit-appearance: none; appearance: none; display: block; min-width: 0; max-width: 100%; min-height: 48px; }
+input[type=date]::-webkit-date-and-time-value, input[type=time]::-webkit-date-and-time-value { text-align: left; }
+
+/* Lignes cliquables du tableau congélation + fiche d'actions. */
+.htable tr.clic { cursor: pointer; }
+.htable tr.clic:hover td, .htable tr.clic:active td { background: #fbf3e3; }
+.sheet { position: fixed; inset: 0; z-index: 60; background: rgba(31,33,32,.45); display: flex; align-items: flex-end; justify-content: center; }
+.sheet-in { background: #fff; width: 100%; max-width: 520px; border-radius: 18px 18px 0 0; padding: 18px 16px calc(18px + env(safe-area-inset-bottom));
+  display: flex; flex-direction: column; gap: 10px; max-height: 90vh; overflow-y: auto; }
+@media (min-width: 681px) { .sheet { align-items: center; } .sheet-in { border-radius: 18px; } }
+.sheet-in h2 { margin: 0; font-size: 1.15rem; font-weight: 900; }
+.sheet-in .meta { margin: 0; color: var(--muted); font-size: .9rem; line-height: 1.5; }
+.sheet-in label { display: block; font-size: .8rem; font-weight: 800; color: var(--muted); margin: 4px 0 4px; }
+.sheet-in input[type=text] { width: 100%; box-sizing: border-box; border: 1.5px solid var(--border); border-radius: 10px; padding: 11px 12px;
+  font-size: 1rem; font-family: inherit; font-weight: 600; }
+.sheet-in .btn-block { width: 100%; }
+.sheet-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 4px; }
+
 @media print {
   .nav, .tabbar, .actbar, .noprint, .tabs2, .link-back { display: none !important; }
   body { background: #fff; padding: 0 !important; }

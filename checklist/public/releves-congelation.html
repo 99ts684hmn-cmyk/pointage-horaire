@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Bœuf & Cow — Relevé congélation</title>
   <link rel="stylesheet" href="styles.css?v=28">
-  <link rel="stylesheet" href="releves.css?v=1">
+  <link rel="stylesheet" href="releves.css?v=2">
 </head>
 <body>
   <header class="nav">
@@ -81,6 +81,23 @@
     </div>
     <div class="print-title" id="h-title"></div>
     <div id="list"><div class="loading pulse">Chargement…</div></div>
+    <p class="legend noprint">Touchez une ligne pour sortir le produit ou modifier ses informations.</p>
+
+    <div class="sheet noprint" id="sheet" hidden>
+      <div class="sheet-in" role="dialog" aria-modal="true" aria-labelledby="s-title">
+        <h2 id="s-title"></h2>
+        <p class="meta" id="s-info"></p>
+        <div id="s-par-box"><label for="s-par">Sorti par</label>
+          <input type="text" id="s-par" list="team-list" maxlength="60" placeholder="Prénom" autocomplete="off"></div>
+        <button class="btn btn-red btn-block" type="button" id="s-out">📤 Sortir du congélateur aujourd'hui</button>
+        <button class="btn btn-grey btn-block" type="button" id="s-back">↩️ Remettre au congélateur</button>
+        <button class="btn btn-grey btn-block" type="button" id="s-edit">✏️ Modifier les informations</button>
+        <div class="sheet-foot">
+          <button class="linkish" type="button" id="s-del" style="color:var(--danger)">Supprimer la ligne</button>
+          <button class="btn btn-grey" type="button" id="s-close">Fermer</button>
+        </div>
+      </div>
+    </div>
   </main>
   <script src="releves.js?v=1"></script>
   <script>
@@ -209,6 +226,52 @@
       if (j <= 7) return { cls: 'warn', badge: `<span class="badge warn">${j === 0 ? 'Dernier jour' : `Plus que ${j} j`}</span>` };
       return { cls: '', badge: '' };
     }
+    // ---------- Fiche d'actions (toucher une ligne du tableau) ----------
+    let sheetId = null;
+    function openSheet(id) {
+      const r = cache.find((x) => x.id === id);
+      if (!r) return;
+      sheetId = id;
+      const e = r.dateSortie ? { badge: '' } : etat(r);
+      $('s-title').innerHTML = `${esc(r.produit)} ${e.badge}`;
+      $('s-info').innerHTML = [
+        `Fin de vie : <b>${R.shortDate(r.dateLimite) || '—'}</b>`,
+        `Congelé le ${R.shortDate(r.dateCongelation)}${r.visa ? ` par ${esc(r.visa)}` : ''}`,
+        [r.quantite && esc(r.quantite), r.lot && `lot ${esc(r.lot)}`].filter(Boolean).join(' · '),
+        r.dateSortie ? `Sorti le ${R.shortDate(r.dateSortie)}${r.sortiePar ? ` par ${esc(r.sortiePar)}` : ''}` : '',
+      ].filter(Boolean).join('<br>');
+      $('s-out').hidden = !!r.dateSortie;
+      $('s-back').hidden = !r.dateSortie;
+      $('s-par').value = R.who.get();
+      $('s-par-box').hidden = !!r.dateSortie;
+      $('sheet').hidden = false;
+    }
+    const closeSheet = () => { $('sheet').hidden = true; sheetId = null; };
+    $('s-close').addEventListener('click', closeSheet);
+    $('sheet').addEventListener('click', (ev) => { if (ev.target === $('sheet')) closeSheet(); });
+    $('s-out').addEventListener('click', async () => {
+      const par = $('s-par').value.trim();
+      if (!par) { alert('Indiquez votre prénom.'); $('s-par').focus(); return; }
+      try {
+        await R.json(`api/releves/congel/${encodeURIComponent(sheetId)}/sortie`, { method: 'POST', body: { par } });
+        R.who.set(par); closeSheet(); load();
+      } catch (e) { alert(e.message); }
+    });
+    $('s-back').addEventListener('click', async () => {
+      try {
+        await R.json(`api/releves/congel/${encodeURIComponent(sheetId)}/sortie`, { method: 'POST', body: { annuler: true } });
+        closeSheet(); load();
+      } catch (e) { alert(e.message); }
+    });
+    $('s-edit').addEventListener('click', () => { const r = cache.find((x) => x.id === sheetId); closeSheet(); fill(r); });
+    $('s-del').addEventListener('click', async () => {
+      if (!confirm('Supprimer définitivement cette ligne ?')) return;
+      const id = sheetId;
+      await fetch('api/releves/congel/' + encodeURIComponent(id), { method: 'DELETE' });
+      if (editId === id) resetForm();
+      closeSheet(); load();
+    });
+
     async function load() {
       let d;
       try { d = await R.json('api/releves/congel?vue=' + vue); } catch (e) { $('list').innerHTML = '<div class="empty">Impossible de charger la liste.</div>'; return; }
@@ -222,45 +285,22 @@
       $('h-title').textContent = vue === 'stock' ? `Produits au congélateur · ${R.shortDate(today)}` : 'Produits sortis du congélateur';
       if (!d.list.length) { $('list').innerHTML = `<div class="hist-empty">${vue === 'stock' ? 'Aucun produit au congélateur.' : 'Aucun produit sorti.'}</div>`; return; }
       $('list').innerHTML = `<div class="hwrap"><table class="htable">
-        <thead><tr><th class="l">Produit</th><th>Catégorie</th><th>Lot</th><th>Quantité</th><th>Fabr. / récep.</th><th>Congélation</th><th>DLC initiale</th>
-          <th>Fin de vie</th><th>T° enceinte</th><th>Visa</th>${vue === 'sortis' ? '<th>Sortie</th>' : ''}<th class="noprint"></th></tr></thead>
+        <thead><tr><th>Fin de vie</th><th class="l">Produit</th><th>Catégorie</th><th>Lot</th><th>Quantité</th><th>Fabr. / récep.</th><th>Congélation</th><th>DLC initiale</th>
+          <th>T° enceinte</th><th>Visa</th>${vue === 'sortis' ? '<th>Sortie</th>' : ''}</tr></thead>
         <tbody>${d.list.map((r) => {
           const e = vue === 'stock' ? etat(r) : { cls: '', badge: '' };
-          return `<tr>
+          return `<tr class="clic" data-row="${esc(r.id)}" title="Toucher pour sortir ou modifier">
+            <td class="${e.cls === 'bad' ? 'bad' : ''}"><b>${R.shortDate(r.dateLimite)}</b></td>
             <td class="l wrap"><b>${esc(r.produit)}</b> ${e.badge}</td>
             <td>${esc((catOf(r.categorie) || {}).label || '')}</td>
             <td>${esc(r.lot || '')}</td><td>${esc(r.quantite || '')}</td>
             <td>${R.shortDate(r.dateFabrication)}</td><td>${R.shortDate(r.dateCongelation)}</td><td>${R.shortDate(r.dlcInitiale)}</td>
-            <td class="${e.cls === 'bad' ? 'bad' : ''}">${R.shortDate(r.dateLimite)}</td>
             <td class="${r.tempEnceinte != null && r.tempEnceinte > -18 ? 'bad' : ''}">${r.tempEnceinte == null ? '' : R.deg(r.tempEnceinte)}</td>
             <td>${esc(r.visa || '')}</td>
             ${vue === 'sortis' ? `<td>${R.shortDate(r.dateSortie)}${r.sortiePar ? ` · ${esc(r.sortiePar)}` : ''}</td>` : ''}
-            <td class="noprint" style="white-space:nowrap">
-              ${vue === 'stock' ? `<button class="btn btn-red" type="button" data-out="${esc(r.id)}" style="padding:6px 10px;font-size:.8rem">Sortir</button>`
-                : `<button class="linkish" type="button" data-back="${esc(r.id)}" style="font-size:.8rem">Remettre</button>`}
-              <button class="x" type="button" data-edit="${esc(r.id)}" title="Modifier">✏️</button>
-              <button class="x" type="button" data-del="${esc(r.id)}" title="Supprimer">✕</button></td>
           </tr>`;
         }).join('')}</tbody></table></div>`;
-      document.querySelectorAll('[data-out]').forEach((b) => b.addEventListener('click', async () => {
-        const r = cache.find((x) => x.id === b.dataset.out);
-        let par = R.who.get();
-        if (!par) { par = prompt('Sorti par (prénom) ?') || ''; }
-        if (!confirm(`Sortir « ${r.produit} » du congélateur aujourd'hui${par ? ` (par ${par})` : ''} ?`)) return;
-        await R.json(`api/releves/congel/${encodeURIComponent(r.id)}/sortie`, { method: 'POST', body: { par } }).catch((e) => alert(e.message));
-        load();
-      }));
-      document.querySelectorAll('[data-back]').forEach((b) => b.addEventListener('click', async () => {
-        await R.json(`api/releves/congel/${encodeURIComponent(b.dataset.back)}/sortie`, { method: 'POST', body: { annuler: true } }).catch((e) => alert(e.message));
-        load();
-      }));
-      document.querySelectorAll('[data-edit]').forEach((b) => b.addEventListener('click', () => fill(cache.find((x) => x.id === b.dataset.edit))));
-      document.querySelectorAll('[data-del]').forEach((b) => b.addEventListener('click', async () => {
-        if (!confirm('Supprimer définitivement cette ligne ?')) return;
-        await fetch('api/releves/congel/' + encodeURIComponent(b.dataset.del), { method: 'DELETE' });
-        if (editId === b.dataset.del) resetForm();
-        load();
-      }));
+      document.querySelectorAll('[data-row]').forEach((tr) => tr.addEventListener('click', () => openSheet(tr.dataset.row)));
     }
 
     R.loadTeam('team-list');

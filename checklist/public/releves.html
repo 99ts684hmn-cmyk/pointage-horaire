@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Bœuf & Cow — Relevés</title>
+  <link rel="stylesheet" href="styles.css?v=28">
+  <link rel="stylesheet" href="releves.css?v=1">
+</head>
+<body>
+  <header class="nav">
+    <div class="nav-inner">
+      <div class="brand">
+        <div class="logo">B</div>
+        <span class="name">BŒUF <span class="amp">&amp;</span> COW</span>
+        <span class="tag">Relevés</span>
+      </div>
+      <nav class="nav-links">
+        <a href="cuisine-accueil.html" class="back">🍳 Cuisine</a>
+        <a href="releves.html">🌡️ Relevés</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <a class="link-back" href="cuisine-accueil.html">← Cuisine</a>
+    <h1 class="page-title" style="margin-top:8px">Relevés</h1>
+    <p class="page-sub">Traçabilité HACCP : températures, refroidissements et congélation.</p>
+    <div class="tiles" style="margin-top:20px">
+      <a class="tile" href="releves-temperatures.html"><span class="accent"></span><span class="ic">🌡️</span>
+        <span class="ttl">Relevé de températures</span><span class="sub" id="s-temp">Frigos, chambres froides et congélateurs</span></a>
+      <a class="tile" href="releves-refroidissement.html"><span class="accent"></span><span class="ic">❄️</span>
+        <span class="ttl">Relevé cellule de refroidissement</span><span class="sub" id="s-refroid">De +63 °C à moins de 10 °C en moins de 2 h</span></a>
+      <a class="tile" href="releves-congelation.html"><span class="accent"></span><span class="ic">🧊</span>
+        <span class="ttl">Relevé congélation</span><span class="sub" id="s-congel">Produits congelés, dates et sorties</span></a>
+    </div>
+  </main>
+  <script src="releves.js?v=1"></script>
+  <script>
+    fetch('api/releves/resume').then((r) => r.json()).then((s) => {
+      if (!s || !s.temp) return;
+      const t = s.temp;
+      document.getElementById('s-temp').textContent = t.ferme ? 'Aujourd\'hui : jour de fermeture, pas de relevé'
+        : !t.enceintes ? 'À paramétrer : ajoutez vos frigos et congélateurs'
+          : `Aujourd'hui : ${t.prisesFaites} / ${t.prises} prise${t.prises > 1 ? 's' : ''} faite${t.prisesFaites > 1 ? 's' : ''}`;
+      if (s.refroid.enCours) document.getElementById('s-refroid').textContent = `${s.refroid.enCours} refroidissement${s.refroid.enCours > 1 ? 's' : ''} en cours`;
+      const c = s.congel;
+      if (c.enStock) document.getElementById('s-congel').textContent = `${c.enStock} produit${c.enStock > 1 ? 's' : ''} au congélateur`
+        + (c.depasses ? ` · ⚠️ ${c.depasses} fin${c.depasses > 1 ? "s" : ""} de vie dépassée${c.depasses > 1 ? "s" : ""}` : '');
+    }).catch(() => {});
+  </script>
+  <script src="/tabbar.js?v=9"></script>
+</body>
+</html>

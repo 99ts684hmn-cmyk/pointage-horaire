@@ -1,0 +1,117 @@
+:root { --danger: #bf272d; }
+.badge { display: inline-block; font-size: .72rem; font-weight: 800; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+.badge.ok { background: #dcf5e8; color: var(--green); }
+.badge.warn { background: #fef3e2; color: #8a5d12; }
+.badge.bad { background: #fde8e6; color: var(--danger); }
+.badge.mute { background: #eee9df; color: var(--muted); }
+/* Relevés HACCP (températures, refroidissement, congélation). */
+.rl-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
+.rl-head .btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.rl-head .btns .btn { text-decoration: none; }
+.tabs2 { display: flex; gap: 6px; margin: 16px 0 0; background: #eee7db; padding: 4px; border-radius: 12px; }
+.tabs2 .t2 { flex: 1; border: 0; border-radius: 9px; padding: 10px 8px; font: inherit; font-weight: 800; font-size: .95rem;
+  background: transparent; color: var(--muted); cursor: pointer; }
+.tabs2 .t2.on { background: #fff; color: var(--dark); box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+@media (max-width: 420px) { .tabs2 .t2 { font-size: .8rem; padding: 10px 2px; } }
+
+.rcard { background: #fff; border: 2px solid var(--border); border-radius: 14px; padding: 16px; margin: 16px 0 0; }
+.rcard.done { border-color: #b9e3cb; }
+.rcard h2 { display: flex; align-items: center; gap: 10px; margin: 0 0 6px; font-size: 1.05rem; font-weight: 900; }
+.rcard h2 .badge { margin-left: auto; }
+.rcard .meta { font-size: .8rem; color: var(--muted); margin: 0 0 6px; }
+.rcard label, .rform label { display: block; font-size: .8rem; font-weight: 800; color: var(--muted); margin: 12px 0 4px; }
+.rcard input[type=text], .rcard input[type=date], .rcard input[type=time], .rcard select,
+.rform input[type=text], .rform input[type=date], .rform input[type=time], .rform select {
+  width: 100%; box-sizing: border-box; border: 1.5px solid var(--border); border-radius: 10px; padding: 11px 12px;
+  font-size: 1rem; font-family: inherit; color: var(--dark); background: #fff; font-weight: 600; }
+.rcard input:focus, .rform input:focus, .rcard select:focus, .rform select:focus { outline: 2px solid var(--gold); border-color: var(--gold); }
+.rcard .hint, .rform .hint { font-size: .78rem; color: var(--muted); margin-top: 4px; }
+.r2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+.r3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0 12px; }
+@media (max-width: 480px) { .r3 { grid-template-columns: 1fr 1fr; } }
+.rform { background: #fff; border: 2px solid var(--border); border-radius: 14px; padding: 16px; margin: 16px 0 0; }
+.rform h2 { margin: 0 0 2px; font-size: 1.05rem; font-weight: 900; }
+.r2 > *, .r3 > * { min-width: 0; }
+.rform fieldset { min-width: 0; border: 1.5px solid var(--border); border-radius: 12px; padding: 4px 12px 12px; margin: 14px 0 0; }
+.rform legend { font-size: .82rem; font-weight: 900; color: var(--gold-dark); padding: 0 6px; }
+.actions { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; align-items: center; }
+.saved { font-weight: 800; color: var(--green); font-size: .9rem; }
+
+/* Une ligne par enceinte dans une prise de température. */
+.erow { display: grid; grid-template-columns: 1fr 150px; gap: 4px 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--border); }
+.erow:first-of-type { border-top: 0; }
+.erow .en { font-weight: 800; }
+.erow .en small { display: block; font-weight: 600; color: var(--muted); font-size: .78rem; }
+.erow .tin { display: flex; gap: 6px; align-items: center; }
+.erow .tin input { text-align: right; font-size: 1.1rem; font-weight: 800; }
+.erow .tin .u { color: var(--muted); font-weight: 700; }
+.erow .sign { flex: 0 0 auto; border: 1.5px solid var(--border); background: #f6f3ee; border-radius: 9px; width: 38px; height: 42px;
+  font-size: 1.1rem; font-weight: 900; cursor: pointer; color: var(--dark); }
+.erow .act { grid-column: 1 / -1; }
+.erow .act input { border-color: #e9b8b3 !important; background: #fff8f7 !important; font-size: .9rem !important; }
+.erow.bad .tin input { color: var(--danger); border-color: var(--danger); }
+@media (max-width: 420px) { .erow { grid-template-columns: 1fr 130px; } }
+
+.closed { background: #eee9df; border-radius: 14px; padding: 18px; margin-top: 16px; color: var(--muted); font-weight: 700; text-align: center; }
+.closed .btn { margin-top: 10px; }
+.daynav { display: flex; align-items: center; gap: 8px; margin-top: 16px; }
+.daynav .d { flex: 1; text-align: center; font-weight: 900; text-transform: capitalize; }
+.daynav button { border: 1.5px solid var(--border); background: #fff; border-radius: 10px; padding: 8px 14px; font-size: 1rem; font-weight: 900; cursor: pointer; }
+.daynav button[disabled] { opacity: .35; cursor: default; }
+
+/* Tableaux d'historique (imprimables). */
+.htable { border-collapse: collapse; width: 100%; background: #fff; font-size: .85rem; }
+.htable th, .htable td { border: 1px solid var(--border); padding: 6px 8px; text-align: center; white-space: nowrap; }
+.htable th { background: #f6f3ee; font-size: .75rem; font-weight: 900; }
+.htable td.l, .htable th.l { text-align: left; }
+.htable td.wrap { white-space: normal; min-width: 140px; }
+.htable td.bad { color: var(--danger); font-weight: 900; background: #fff4f3; }
+.htable td.miss { color: #b88a2e; }
+.htable tr.ferme td { background: #f3f0ea; color: #9a958c; }
+.htable .x { border: 0; background: none; color: #b3ab9d; cursor: pointer; font-size: 1rem; }
+.hwrap { overflow-x: auto; margin-top: 12px; border-radius: 12px; border: 1px solid var(--border); }
+.monthbar { display: flex; gap: 8px; align-items: center; margin-top: 16px; flex-wrap: wrap; }
+.monthbar input { border: 1.5px solid var(--border); border-radius: 10px; padding: 9px 10px; font: inherit; font-weight: 700; }
+.legend { font-size: .8rem; color: var(--muted); margin-top: 8px; }
+.print-title { display: none; }
+
+/* Paramètres */
+.daychips { display: flex; gap: 6px; flex-wrap: wrap; }
+.daychips button { border: 1.5px solid var(--border); background: #fff; border-radius: 999px; padding: 8px 12px; font: inherit; font-weight: 800; cursor: pointer; }
+.daychips button.on { background: var(--danger); border-color: var(--danger); color: #fff; }
+.encrow { display: grid; grid-template-columns: 1fr 120px 74px 74px 34px; gap: 6px; align-items: center; margin-top: 8px; }
+.encrow input, .encrow select { padding: 9px 8px !important; font-size: .9rem !important; }
+.encrow .rm { border: 0; background: none; color: var(--danger); font-size: 1.1rem; cursor: pointer; }
+.enchead { display: grid; grid-template-columns: 1fr 120px 74px 74px 34px; gap: 6px; font-size: .72rem; font-weight: 900; color: var(--muted); margin-top: 10px; }
+@media (max-width: 520px) {
+  .encrow { grid-template-columns: 1.3fr 1fr 1fr 30px; padding-top: 8px; border-top: 1px solid var(--border); }
+  .enchead { display: none; }
+  .encrow input[data-k=nom] { grid-column: 1 / 4; }
+  .encrow .rm { grid-row: 1; grid-column: 4; }
+  .encrow select { grid-column: 1; }
+  .encrow input[data-k=tmax] { grid-column: 3 / 5; }
+}
+
+/* Cartes de liste (refroidissements en cours, congélateur). */
+.litem { display: flex; gap: 10px; align-items: center; background: #fff; border: 1.5px solid var(--border); border-radius: 12px; padding: 11px 12px; margin-top: 8px; }
+.litem .m { flex: 1; min-width: 0; }
+.litem .n { font-weight: 800; }
+.litem .s { font-size: .82rem; color: var(--muted); margin-top: 2px; line-height: 1.4; }
+.litem .btn { padding: 9px 12px; flex: 0 0 auto; }
+.litem.bad { border-color: #e9b8b3; background: #fff8f7; }
+.litem.warn { border-color: #f0d5a5; background: #fffaf0; }
+.sec-title { font-size: .85rem; font-weight: 900; text-transform: uppercase; letter-spacing: .05em; color: var(--gold-dark); margin: 24px 0 4px; }
+.hist-empty { color: var(--muted); font-size: .9rem; padding: 10px 2px; }
+.linkish { border: 0; background: none; color: #2f6fb5; font: inherit; font-weight: 700; cursor: pointer; padding: 0; }
+[hidden] { display: none !important; }
+
+@media print {
+  .nav, .tabbar, .actbar, .noprint, .tabs2, .link-back { display: none !important; }
+  body { background: #fff; padding: 0 !important; }
+  .wrap { padding: 0; max-width: none; }
+  .print-title { display: block; font-size: 1.1rem; font-weight: 900; margin: 0 0 8px; }
+  .hwrap { overflow: visible; border: 0; }
+  .htable { font-size: .72rem; }
+  .htable th, .htable td { border-color: #888; padding: 4px; }
+  .htable .x { display: none; }
+}

@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Bœuf & Cow — Relevé de températures</title>
+  <link rel="stylesheet" href="styles.css?v=28">
+  <link rel="stylesheet" href="releves.css?v=1">
+</head>
+<body>
+  <header class="nav">
+    <div class="nav-inner">
+      <div class="brand">
+        <div class="logo">B</div>
+        <span class="name">BŒUF <span class="amp">&amp;</span> COW</span>
+        <span class="tag">Températures</span>
+      </div>
+      <nav class="nav-links">
+        <a href="cuisine-accueil.html" class="back">🍳 Cuisine</a>
+        <a href="releves.html">🌡️ Relevés</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="rl-head noprint">
+      <div>
+        <a class="link-back" href="releves.html">← Relevés</a>
+        <h1 class="page-title" style="margin-top:8px">Relevé de températures</h1>
+        <p class="page-sub" id="sub">Frigos, chambres froides et congélateurs.</p>
+      </div>
+      <div class="btns"><button class="btn btn-grey" id="btn-param" type="button">⚙️ Paramètres</button></div>
+    </div>
+
+    <div class="tabs2">
+      <button type="button" class="t2 on" data-tab="saisie">🌡️ Relevés du jour</button>
+      <button type="button" class="t2" data-tab="hist">📅 Historique</button>
+    </div>
+
+    <!-- ===== Paramètres ===== -->
+    <section class="rform noprint" id="param" hidden>
+      <h2>⚙️ Paramètres du relevé</h2>
+      <p class="hint" style="margin:0">Propres à votre restaurant.</p>
+
+      <label for="p-nb">Nombre de prises de température par jour</label>
+      <select id="p-nb"></select>
+      <div id="p-labels" class="r3"></div>
+      <div class="hint">Donnez un nom à chaque prise (ex. Matin, Midi, Soir).</div>
+
+      <label>Jours de fermeture (pas de prise de température)</label>
+      <div class="daychips" id="p-days"></div>
+      <div class="hint">Les jours en rouge n'attendent aucun relevé.</div>
+
+      <label>Enceintes à relever <span style="font-weight:600">(nom, type, température mini et maxi en °C)</span></label>
+      <div class="enchead"><span>Nom</span><span>Type</span><span>Mini °C</span><span>Maxi °C</span><span></span></div>
+      <div id="p-encs"></div>
+      <div class="actions" style="margin-top:8px">
+        <button class="btn btn-grey" type="button" id="p-add-pos">＋ Froid positif (frigo)</button>
+        <button class="btn btn-grey" type="button" id="p-add-neg">＋ Froid négatif (congélateur)</button>
+      </div>
+      <div class="hint">Plages proposées : froid positif de 0 à 4 °C, congélateur à −18 °C ou moins. Modifiables pour chaque enceinte.</div>
+
+      <div class="actions">
+        <button class="btn btn-red" type="button" id="p-save">💾 Enregistrer les paramètres</button>
+        <button class="btn btn-grey" type="button" id="p-cancel">Fermer</button>
+        <span class="saved" id="p-msg"></span>
+      </div>
+    </section>
+
+    <!-- ===== Saisie du jour ===== -->
+    <div id="tab-saisie">
+      <div class="daynav noprint">
+        <button type="button" id="d-prev" title="Jour précédent">‹</button>
+        <span class="d" id="d-label"></span>
+        <button type="button" id="d-next" title="Jour suivant">›</button>
+      </div>
+      <div id="saisie"><div class="loading pulse">Chargement…</div></div>
+      <datalist id="team-list"></datalist>
+    </div>
+
+    <!-- ===== Historique ===== -->
+    <div id="tab-hist" hidden>
+      <div class="monthbar noprint">
+        <input type="month" id="h-mois">
+        <button class="btn btn-grey" type="button" id="h-print">🖨️ Imprimer</button>
+      </div>
+      <div class="print-title" id="h-title"></div>
+      <div id="hist"></div>
+      <p class="legend noprint">En rouge : température hors plage (l'action corrective s'affiche au survol ou en touchant la case). « — » : relevé manquant.</p>
+    </div>
+  </main>
+  <script src="releves.js?v=1"></script>
+  <script>
+    const { $ } = R;
+    let today = null; let date = null; let cfg = null; let day = null;
+    let forceOpen = false;
+
+    // ---------- Onglets ----------
+    function showTab(t) {
+      document.querySelectorAll('.t2').forEach((b) => b.classList.toggle('on', b.dataset.tab === t));
+      $('tab-saisie').hidden = t !== 'saisie';
+      $('tab-hist').hidden = t !== 'hist';
+      if (t === 'hist') loadHist();
+    }
+    document.querySelectorAll('.t2').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab)));
+
+    // ---------- Saisie d'un jour ----------
+    const plage = (e) => (e.tmin != null && e.tmax != null ? `de ${R.deg(e.tmin)} à ${R.deg(e.tmax)}`
+      : e.tmax != null ? `${R.deg(e.tmax)} maxi` : e.tmin != null ? `${R.deg(e.tmin)} mini` : 'pas de limite');
+    const hors = (t, e) => t != null && !Number.isNaN(t) && ((e.tmin != null && t < e.tmin) || (e.tmax != null && t > e.tmax));
+
+    async function loadDay() {
+      const qs = date ? '?date=' + date : '';
+      try { day = await R.json('api/releves/temp' + qs); } catch (e) { $('saisie').innerHTML = '<div class="empty">Impossible de charger les relevés.</div>'; return; }
+      today = day.today; date = day.date; cfg = day;
+      $('d-label').textContent = (date === today ? 'Aujourd\'hui · ' : '') + R.longDate(date);
+      $('d-next').disabled = date >= today;
+      renderDay();
+    }
+    function renderDay() {
+      const box = $('saisie');
+      if (!cfg.enceintes.length) {
+        box.innerHTML = `<div class="empty" style="margin-top:16px">Aucune enceinte à relever.<br><br>
+          <button class="btn btn-red" type="button" id="go-param">⚙️ Ajouter mes frigos et congélateurs</button></div>`;
+        $('go-param').addEventListener('click', openParam);
+        return;
+      }
+      if (day.ferme && !forceOpen) {
+        box.innerHTML = `<div class="closed">🔒 Jour de fermeture : pas de prise de température.<br>
+          <button class="btn btn-grey" type="button" id="open-anyway">Ouvert exceptionnellement : saisir quand même</button></div>`;
+        $('open-anyway').addEventListener('click', () => { forceOpen = true; renderDay(); });
+        return;
+      }
+      const who = R.who.get();
+      box.innerHTML = cfg.prises.map((p) => {
+        const recs = day.releves.filter((r) => r.prise === p.n);
+        const done = cfg.enceintes.every((e) => recs.some((r) => r.enceinteId === e.id));
+        const last = recs.slice().sort((a, b) => String(b.updatedAt || b.createdAt).localeCompare(String(a.updatedAt || a.createdAt)))[0];
+        const nbBad = recs.filter((r) => r.horsPlage).length;
+        return `<section class="rcard${done ? ' done' : ''}" data-prise="${p.n}">
+          <h2>${esc(p.label)} ${done ? `<span class="badge ${nbBad ? 'bad' : 'ok'}">${nbBad ? `⚠️ ${nbBad} hors plage` : '✓ Fait'}</span>`
+            : recs.length ? `<span class="badge warn">${recs.length} / ${cfg.enceintes.length}</span>` : '<span class="badge mute">À faire</span>'}</h2>
+          ${last ? `<p class="meta">Relevé par ${esc(last.par || '?')} à ${new Date(last.updatedAt || last.createdAt).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}</p>` : ''}
+          ${cfg.enceintes.map((e) => {
+            const r = recs.find((x) => x.enceinteId === e.id);
+            const v = r ? String(r.temperature).replace('.', ',') : '';
+            return `<div class="erow${r && r.horsPlage ? ' bad' : ''}" data-enc="${esc(e.id)}">
+              <div class="en">${esc(e.nom)}<small>${e.type === 'negatif' ? 'Congélateur' : 'Froid positif'} · ${plage(e)}</small></div>
+              <div class="tin"><button type="button" class="sign" title="Changer le signe (+ / −)">±</button>
+                <input type="text" inputmode="decimal" autocomplete="off" value="${esc(v)}" placeholder="…"><span class="u">°C</span></div>
+              <div class="act" ${r && r.horsPlage ? '' : 'hidden'}><input type="text" placeholder="Action corrective (obligatoire si hors plage)" value="${esc(r && r.action || '')}"></div>
+            </div>`;
+          }).join('')}
+          <label>Relevé par</label>
+          <input type="text" class="par" list="team-list" placeholder="Prénom" autocomplete="off" value="${esc(last && last.par || who)}">
+          <div class="actions"><button class="btn btn-red save" type="button">💾 Enregistrer « ${esc(p.label)} »</button><span class="saved"></span></div>
+        </section>`;
+      }).join('');
+
+      box.querySelectorAll('.rcard').forEach((card) => {
+        card.querySelectorAll('.erow').forEach((row) => {
+          const e = cfg.enceintes.find((x) => x.id === row.dataset.enc);
+          const inp = row.querySelector('.tin input');
+          const upd = () => {
+            const t = R.num(inp.value);
+            const bad = hors(t, e);
+            row.classList.toggle('bad', bad || Number.isNaN(t));
+            row.querySelector('.act').hidden = !bad;
+            card.querySelector('.saved').textContent = '';
+          };
+          inp.addEventListener('input', upd);
+          // Congélateur : le clavier numérique de l'iPhone n'a pas de « − », on le met d'office.
+          if (e.type === 'negatif') {
+            inp.addEventListener('focus', () => {
+              if (inp.value.trim()) return;
+              inp.value = '-';
+              setTimeout(() => { try { inp.setSelectionRange(1, 1); } catch (er) { /* ignore */ } }, 0);
+            });
+            inp.addEventListener('blur', () => { if (inp.value.trim() === '-') { inp.value = ''; upd(); } });
+          }
+          row.querySelector('.sign').addEventListener('click', () => {
+            const v = inp.value.trim();
+            inp.value = v.startsWith('-') || v.startsWith('−') ? v.slice(1) : '-' + v;
+            upd(); inp.focus();
+          });
+        });
+        card.querySelector('.save').addEventListener('click', () => savePrise(card));
+      });
+    }
+
+    async function savePrise(card) {
+      const btn = card.querySelector('.save');
+      const msg = card.querySelector('.saved');
+      const par = card.querySelector('.par').value.trim();
+      if (!par) { alert('Indiquez qui fait le relevé.'); card.querySelector('.par').focus(); return; }
+      const valeurs = [];
+      for (const row of card.querySelectorAll('.erow')) {
+        const e = cfg.enceintes.find((x) => x.id === row.dataset.enc);
+        const raw = row.querySelector('.tin input').value;
+        const t = R.num(raw);
+        if (Number.isNaN(t)) { alert(`« ${e.nom} » : température invalide.`); return; }
+        const action = row.querySelector('.act input').value.trim();
+        if (hors(t, e) && !action) { alert(`« ${e.nom} » est hors plage : indiquez l'action corrective (ex. porte mal fermée, produits déplacés, technicien appelé).`); row.querySelector('.act input').focus(); return; }
+        valeurs.push({ enceinteId: e.id, temperature: t, action: hors(t, e) ? action : '' });
+      }
+      if (!valeurs.some((v) => v.temperature != null) && !confirm('Aucune température saisie : effacer cette prise ?')) return;
+      btn.disabled = true;
+      try {
+        await R.json('api/releves/temp', { method: 'PUT', body: { date, prise: Number(card.dataset.prise), par, valeurs } });
+        R.who.set(par);
+        await loadDay();
+        const c = document.querySelector(`.rcard[data-prise="${card.dataset.prise}"] .saved`);
+        if (c) c.textContent = '✅ Enregistré';
+      } catch (e) { alert('Enregistrement impossible : ' + e.message); btn.disabled = false; }
+    }
+
+    $('d-prev').addEventListener('click', () => { date = R.addDays(date, -1); forceOpen = false; loadDay(); });
+    $('d-next').addEventListener('click', () => { if (date < today) { date = R.addDays(date, 1); forceOpen = false; loadDay(); } });
+
+    // ---------- Paramètres ----------
+    let pDays = new Set();
+    let pEncs = [];
+    function openParam() {
+      if (!cfg) return;
+      $('param').hidden = false;
+      $('p-msg').textContent = '';
+      $('p-nb').innerHTML = [1, 2, 3, 4, 5, 6].map((n) => `<option value="${n}" ${n === cfg.nbPrises ? 'selected' : ''}>${n} prise${n > 1 ? 's' : ''} par jour</option>`).join('');
+      renderLabels(cfg.prises.map((p) => p.label));
+      pDays = new Set(cfg.joursFermeture);
+      renderDays();
+      pEncs = cfg.enceintes.map((e) => ({ ...e }));
+      if (!pEncs.length) pEncs.push({ nom: 'Chambre froide positive', type: 'positif', tmin: 0, tmax: 4 }, { nom: 'Congélateur', type: 'negatif', tmin: null, tmax: -18 });
+      renderEncs();
+      $('param').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    const DEFAULT_NAMES = { 1: ['Matin'], 2: ['Matin', 'Soir'], 3: ['Matin', 'Midi', 'Soir'] };
+    function renderLabels(current) {
+      const n = Number($('p-nb').value);
+      const names = [];
+      for (let i = 0; i < n; i++) names.push(current[i] || (DEFAULT_NAMES[n] || [])[i] || `Prise ${i + 1}`);
+      $('p-labels').innerHTML = names.map((l, i) => `<div><label>Prise ${i + 1}</label><input type="text" maxlength="30" value="${esc(l)}"></div>`).join('');
+    }
+    // Changement du nombre de prises : si les noms sont ceux proposés par défaut, on propose ceux du nouveau nombre.
+    $('p-nb').addEventListener('change', () => {
+      const cur = [...$('p-labels').querySelectorAll('input')].map((i) => i.value.trim());
+      const isDefault = cur.every((l, i) => !l || l === `Prise ${i + 1}` || l === (DEFAULT_NAMES[cur.length] || [])[i]);
+      renderLabels(isDefault ? [] : cur);
+    });
+    function renderDays() {
+      $('p-days').innerHTML = R.JOURS_COURTS.map((j, i) => `<button type="button" data-d="${i + 1}" class="${pDays.has(i + 1) ? 'on' : ''}">${j}</button>`).join('');
+      $('p-days').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
+        const d = Number(b.dataset.d);
+        if (pDays.has(d)) pDays.delete(d); else pDays.add(d);
+        renderDays();
+      }));
+    }
+    const fmt = (n) => (n == null ? '' : String(n).replace('.', ','));
+    function readEncs() {
+      $('p-encs').querySelectorAll('.encrow').forEach((row, i) => {
+        const g = (k) => row.querySelector(`[data-k=${k}]`).value;
+        Object.assign(pEncs[i], { nom: g('nom'), type: g('type'), tmin: R.num(g('tmin')), tmax: R.num(g('tmax')) });
+      });
+    }
+    function renderEncs() {
+      $('p-encs').innerHTML = pEncs.map((e) => `<div class="encrow">
+          <input type="text" data-k="nom" maxlength="60" placeholder="Nom (ex. Frigo pâtisserie)" value="${esc(e.nom || '')}">
+          <select data-k="type"><option value="positif" ${e.type !== 'negatif' ? 'selected' : ''}>Froid positif</option><option value="negatif" ${e.type === 'negatif' ? 'selected' : ''}>Congélateur</option></select>
+          <input type="text" data-k="tmin" inputmode="decimal" placeholder="mini" value="${esc(fmt(e.tmin))}">
+          <input type="text" data-k="tmax" inputmode="decimal" placeholder="maxi" value="${esc(fmt(e.tmax))}">
+          <button type="button" class="rm" title="Retirer">✕</button>
+        </div>`).join('') || '<p class="hint">Aucune enceinte : ajoutez-en une ci-dessous.</p>';
+      $('p-encs').querySelectorAll('.encrow').forEach((row, i) => {
+        row.querySelector('.rm').addEventListener('click', () => { readEncs(); pEncs.splice(i, 1); renderEncs(); });
+        row.querySelector('[data-k=type]').addEventListener('change', (ev) => {
+          readEncs();
+          const t = ev.target.value === 'negatif' ? { tmin: null, tmax: -18 } : { tmin: 0, tmax: 4 };
+          Object.assign(pEncs[i], t); renderEncs();
+        });
+      });
+    }
+    $('p-add-pos').addEventListener('click', () => { readEncs(); pEncs.push({ nom: '', type: 'positif', tmin: 0, tmax: 4 }); renderEncs(); });
+    $('p-add-neg').addEventListener('click', () => { readEncs(); pEncs.push({ nom: '', type: 'negatif', tmin: null, tmax: -18 }); renderEncs(); });
+    $('btn-param').addEventListener('click', () => ($('param').hidden ? openParam() : ($('param').hidden = true)));
+    $('p-cancel').addEventListener('click', () => { $('param').hidden = true; });
+    $('p-save').addEventListener('click', async () => {
+      readEncs();
+      for (const e of pEncs) {
+        if (Number.isNaN(e.tmin) || Number.isNaN(e.tmax)) { alert(`« ${e.nom || 'Enceinte'} » : température mini ou maxi invalide.`); return; }
+      }
+      const encs = pEncs.filter((e) => (e.nom || '').trim());
+      try {
+        await R.json('api/releves/temp/config', { method: 'PUT', body: {
+          nbPrises: Number($('p-nb').value),
+          libelles: [...$('p-labels').querySelectorAll('input')].map((i) => i.value.trim()),
+          joursFermeture: [...pDays],
+          enceintes: encs,
+        } });
+        $('param').hidden = true;
+        forceOpen = false;
+        await loadDay();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } catch (e) { alert('Enregistrement impossible : ' + e.message); }
+    });
+
+    // ---------- Historique du mois ----------
+    $('h-mois').addEventListener('change', loadHist);
+    $('h-print').addEventListener('click', () => window.print());
+    async function loadHist() {
+      const box = $('hist');
+      let m = $('h-mois').value;
+      let h;
+      try { h = await R.json('api/releves/temp/mois' + (m ? '?mois=' + m : '')); } catch (e) { box.innerHTML = '<div class="empty">Impossible de charger l\'historique.</div>'; return; }
+      m = h.mois; $('h-mois').value = m; $('h-mois').max = h.today.slice(0, 7);
+      $('h-title').textContent = `Relevé de températures · ${R.moisLabel(m)}`;
+      // Enceintes : actuelles + celles retirées qui ont des relevés ce mois-ci.
+      const encs = h.enceintes.map((e) => ({ id: e.id, nom: e.nom }));
+      for (const r of h.releves) if (!encs.some((e) => e.id === r.enceinteId)) encs.push({ id: r.enceinteId, nom: r.enceinte });
+      const nbP = Math.max(h.nbPrises, ...h.releves.map((r) => r.prise), 1);
+      const labels = []; for (let i = 1; i <= nbP; i++) labels.push((h.prises[i - 1] || {}).label || `Prise ${i}`);
+      if (!encs.length) { box.innerHTML = '<div class="empty" style="margin-top:12px">Aucune enceinte paramétrée.</div>'; return; }
+      const days = [];
+      const last = new Date(Number(m.slice(0, 4)), Number(m.slice(5, 7)), 0).getDate();
+      for (let d = 1; d <= last; d++) { const iso = `${m}-${String(d).padStart(2, '0')}`; if (iso <= h.today) days.push(iso); }
+      const idx = new Map(h.releves.map((r) => [`${r.date}|${r.enceinteId}|${r.prise}`, r]));
+      const pars = new Map();
+      for (const r of h.releves) { const k = `${r.date}|${r.prise}`; if (!pars.has(k)) pars.set(k, r.par); }
+      const head1 = `<tr><th class="l" rowspan="2">Date</th>${encs.map((e) => `<th colspan="${nbP}">${esc(e.nom)}</th>`).join('')}<th rowspan="2">Visa</th></tr>`;
+      const head2 = `<tr>${encs.map(() => labels.map((l) => `<th>${esc(l)}</th>`).join('')).join('')}</tr>`;
+      const rows = days.slice().reverse().map((iso) => {
+        const ferme = h.joursFermeture.includes(R.dayNum(iso));
+        const anyRec = h.releves.some((r) => r.date === iso);
+        const cells = encs.map((e) => labels.map((_, pi) => {
+          const r = idx.get(`${iso}|${e.id}|${pi + 1}`);
+          if (!r) return `<td class="${ferme && !anyRec ? '' : 'miss'}">${ferme && !anyRec ? '' : '—'}</td>`;
+          return `<td class="${r.horsPlage ? 'bad' : ''}" ${r.action ? `title="${esc('Action : ' + r.action)}"` : ''}>${R.deg(r.temperature)}${r.action ? ' *' : ''}</td>`;
+        }).join('')).join('');
+        const visas = [...new Set(labels.map((_, pi) => pars.get(`${iso}|${pi + 1}`)).filter(Boolean))].join(', ');
+        return `<tr class="${ferme && !anyRec ? 'ferme' : ''}"><td class="l">${R.shortDate(iso)} <small>${R.JOURS_COURTS[R.dayNum(iso) - 1]}</small>${ferme && !anyRec ? ' · fermé' : ''}</td>${cells}<td class="l">${esc(visas)}</td></tr>`;
+      }).join('');
+      const actions = h.releves.filter((r) => r.action).map((r) => `<li>${R.shortDate(r.date)} · ${esc(labels[r.prise - 1] || '')} · ${esc(r.enceinte)} : ${R.deg(r.temperature)} → ${esc(r.action)} (${esc(r.par || '')})</li>`).join('');
+      box.innerHTML = `<div class="hwrap"><table class="htable"><thead>${head1}${head2}</thead><tbody>${rows || '<tr><td colspan="99">Aucun jour.</td></tr>'}</tbody></table></div>
+        ${actions ? `<div class="sec-title">Actions correctives</div><ul style="margin:6px 0;padding-left:20px;font-size:.88rem">${actions}</ul>` : ''}`;
+    }
+
+    R.loadTeam('team-list');
+    loadDay();
+  </script>
+  <script src="/tabbar.js?v=9"></script>
+</body>
+</html>

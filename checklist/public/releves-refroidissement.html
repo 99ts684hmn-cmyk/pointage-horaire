@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Bœuf & Cow — Relevé cellule de refroidissement</title>
+  <link rel="stylesheet" href="styles.css?v=28">
+  <link rel="stylesheet" href="releves.css?v=1">
+</head>
+<body>
+  <header class="nav">
+    <div class="nav-inner">
+      <div class="brand">
+        <div class="logo">B</div>
+        <span class="name">BŒUF <span class="amp">&amp;</span> COW</span>
+        <span class="tag">Refroidissement</span>
+      </div>
+      <nav class="nav-links">
+        <a href="cuisine-accueil.html" class="back">🍳 Cuisine</a>
+        <a href="releves.html">🌡️ Relevés</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="noprint">
+      <a class="link-back" href="releves.html">← Relevés</a>
+      <h1 class="page-title" style="margin-top:8px">Cellule de refroidissement</h1>
+      <p class="page-sub">Rappel : un produit doit refroidir de +63 °C à moins de 10 °C en moins de 2 heures.</p>
+    </div>
+
+    <!-- ===== Formulaire ===== -->
+    <section class="rform noprint" id="form">
+      <h2 id="f-title">❄️ Nouveau refroidissement</h2>
+      <div class="r2">
+        <div><label for="f-date">Date</label><input type="date" id="f-date"></div>
+        <div><label for="f-qte">Quantité</label><input type="text" id="f-qte" maxlength="40" placeholder="Ex. 5 kg, 2 bacs"></div>
+      </div>
+      <label for="f-produit">Produit</label>
+      <input type="text" id="f-produit" list="prod-list" maxlength="120" placeholder="Ex. Fond de veau, sauce bolognaise" autocomplete="off">
+      <datalist id="prod-list"></datalist>
+
+      <fieldset>
+        <legend>Avant refroidissement (≥ 63 °C)</legend>
+        <div class="r2">
+          <div><label for="f-hd">Heure</label><input type="time" id="f-hd"></div>
+          <div><label for="f-td">Température °C</label><input type="text" id="f-td" inputmode="decimal" placeholder="ex. 70" autocomplete="off"></div>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Après refroidissement (&lt; 10 °C)</legend>
+        <div class="r2">
+          <div><label for="f-hf">Heure</label><input type="time" id="f-hf"></div>
+          <div><label for="f-tf">Température °C</label><input type="text" id="f-tf" inputmode="decimal" placeholder="ex. 8" autocomplete="off"></div>
+        </div>
+        <div class="hint">Laissez vide si le produit est encore en cellule : vous compléterez la fin plus tard depuis « En cours ».</div>
+      </fieldset>
+      <div class="hint" id="f-check" style="font-weight:800;margin-top:10px"></div>
+      <div id="f-act-box" hidden>
+        <label for="f-act">Action corrective</label>
+        <input type="text" id="f-act" maxlength="300" placeholder="Ex. produit jeté, remis en cuisson, cellule vérifiée">
+      </div>
+      <label for="f-visa">Visa</label>
+      <input type="text" id="f-visa" list="team-list" maxlength="60" placeholder="Prénom" autocomplete="off">
+      <datalist id="team-list"></datalist>
+      <div class="actions">
+        <button class="btn btn-red" type="button" id="f-save">💾 Enregistrer</button>
+        <button class="btn btn-grey" type="button" id="f-cancel" hidden>Annuler la modification</button>
+        <span class="saved" id="f-msg"></span>
+      </div>
+    </section>
+
+    <div class="noprint">
+      <div class="sec-title">⏳ En cours dans la cellule</div>
+      <div id="encours"></div>
+    </div>
+
+    <div class="sec-title noprint">📅 Fiche du mois</div>
+    <div class="monthbar noprint">
+      <input type="month" id="h-mois">
+      <button class="btn btn-grey" type="button" id="h-print">🖨️ Imprimer</button>
+    </div>
+    <div class="print-title" id="h-title"></div>
+    <div id="hist"></div>
+    <p class="legend">Rappel : un produit doit refroidir de +63 °C à 10 °C en moins de 2 heures.</p>
+  </main>
+  <script src="releves.js?v=1"></script>
+  <script>
+    const { $ } = R;
+    let today = R.iso(new Date());
+    let editId = null;
+    let cache = [];
+
+    function resetForm() {
+      editId = null;
+      $('f-title').textContent = '❄️ Nouveau refroidissement';
+      $('f-cancel').hidden = true;
+      $('f-date').value = today; $('f-date').max = today;
+      ['f-qte', 'f-produit', 'f-td', 'f-hf', 'f-tf', 'f-act'].forEach((id) => { $(id).value = ''; });
+      $('f-hd').value = R.nowHM();
+      $('f-visa').value = R.who.get();
+      check();
+    }
+    function fill(r, finish) {
+      editId = r.id;
+      $('f-title').textContent = finish ? `⏱️ Fin du refroidissement : ${r.produit}` : `✏️ Modifier : ${r.produit}`;
+      $('f-cancel').hidden = false;
+      $('f-date').value = r.date; $('f-qte').value = r.quantite || ''; $('f-produit').value = r.produit;
+      $('f-hd').value = r.heureDebut; $('f-td').value = String(r.tempDebut).replace('.', ',');
+      $('f-hf').value = r.heureFin || (finish ? R.nowHM() : '');
+      $('f-tf').value = r.tempFin == null ? '' : String(r.tempFin).replace('.', ',');
+      $('f-act').value = r.action || '';
+      $('f-visa').value = r.visa || R.who.get();
+      $('f-msg').textContent = '';
+      check();
+      $('form').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (finish) setTimeout(() => $('f-tf').focus(), 300);
+    }
+    function minutes(a, b) { const m = (h) => Number(h.slice(0, 2)) * 60 + Number(h.slice(3, 5)); let d = m(b) - m(a); if (d < 0) d += 1440; return d; }
+    // Contrôle en direct : départ ≥ 63 °C, arrivée < 10 °C, durée ≤ 2 h.
+    function check() {
+      const td = R.num($('f-td').value); const tf = R.num($('f-tf').value);
+      const hd = $('f-hd').value; const hf = $('f-hf').value;
+      const pb = [];
+      if (td != null && !Number.isNaN(td) && td < 63) pb.push('départ sous 63 °C');
+      let txt = '';
+      if (hf && tf != null && !Number.isNaN(tf) && hd) {
+        const d = minutes(hd, hf);
+        if (tf >= 10) pb.push('pas sous 10 °C');
+        if (d > 120) pb.push('plus de 2 h');
+        txt = `Durée : ${R.duree(d)} · ` + (pb.length ? `⚠️ Non conforme (${pb.join(', ')})` : '✅ Conforme');
+      } else if (pb.length) txt = `⚠️ ${pb.join(', ')}`;
+      $('f-check').textContent = txt;
+      $('f-check').style.color = pb.length ? 'var(--danger)' : 'var(--green)';
+      $('f-act-box').hidden = !pb.length;
+    }
+    ['f-td', 'f-tf', 'f-hd', 'f-hf'].forEach((id) => $(id).addEventListener('input', check));
+
+    $('f-cancel').addEventListener('click', resetForm);
+    $('f-save').addEventListener('click', async () => {
+      const td = R.num($('f-td').value); const tf = R.num($('f-tf').value);
+      if (Number.isNaN(td) || Number.isNaN(tf)) { alert('Température invalide.'); return; }
+      const body = {
+        date: $('f-date').value, produit: $('f-produit').value.trim(), quantite: $('f-qte').value.trim(),
+        heureDebut: $('f-hd').value, tempDebut: td, heureFin: $('f-hf').value || null, tempFin: tf,
+        visa: $('f-visa').value.trim(), action: $('f-act-box').hidden ? '' : $('f-act').value.trim(),
+      };
+      if (!body.produit) { alert('Indiquez le produit.'); $('f-produit').focus(); return; }
+      if (!body.heureDebut || td == null) { alert('Indiquez l\'heure et la température au début du refroidissement.'); return; }
+      if (!!body.heureFin !== (tf != null)) { alert('Pour la fin du refroidissement, indiquez l\'heure ET la température (ou laissez les deux vides).'); return; }
+      if (!body.visa) { alert('Indiquez votre prénom (visa).'); $('f-visa').focus(); return; }
+      $('f-save').disabled = true;
+      try {
+        await R.json('api/releves/refroid' + (editId ? '/' + encodeURIComponent(editId) : ''), { method: editId ? 'PUT' : 'POST', body });
+        R.who.set(body.visa);
+        resetForm();
+        $('f-msg').textContent = '✅ Enregistré';
+        load();
+      } catch (e) { alert('Enregistrement impossible : ' + e.message); }
+      $('f-save').disabled = false;
+    });
+
+    function statut(r) {
+      if (r.enCours) return '<span class="badge warn">En cours</span>';
+      return r.conforme ? '<span class="badge ok">Conforme</span>' : '<span class="badge bad">Non conforme</span>';
+    }
+    async function load() {
+      let m = $('h-mois').value;
+      let d;
+      try { d = await R.json('api/releves/refroid' + (m ? '?mois=' + m : '')); } catch (e) { $('hist').innerHTML = '<div class="empty">Impossible de charger les relevés.</div>'; return; }
+      today = d.today; m = d.mois; $('h-mois').value = m; $('h-mois').max = today.slice(0, 7);
+      if (!editId) $('f-date').max = today;
+      cache = [...d.list, ...d.enCours];
+      $('prod-list').innerHTML = [...new Set(d.list.map((r) => r.produit))].slice(0, 80).map((p) => `<option value="${esc(p)}">`).join('');
+
+      $('encours').innerHTML = d.enCours.length ? d.enCours.map((r) => {
+        const depuis = r.date === today ? minutes(r.heureDebut, R.nowHM()) : null;
+        const late = depuis == null || depuis > 120;
+        return `<div class="litem ${late ? 'bad' : ''}">
+          <div class="m"><div class="n">${esc(r.produit)}${r.quantite ? ` · ${esc(r.quantite)}` : ''}</div>
+            <div class="s">Entré ${r.date === today ? '' : `le ${R.shortDate(r.date)} `}à ${r.heureDebut} à ${R.deg(r.tempDebut)}${depuis != null ? ` · depuis ${R.duree(depuis)}` : ''}${late ? ' · ⚠️ plus de 2 h' : ''}</div></div>
+          <button class="btn btn-red" type="button" data-fin="${esc(r.id)}">Terminer</button></div>`;
+      }).join('') : '<div class="hist-empty">Aucun produit en cours de refroidissement.</div>';
+      document.querySelectorAll('[data-fin]').forEach((b) => b.addEventListener('click', () => fill(cache.find((r) => r.id === b.dataset.fin), true)));
+
+      $('h-title').textContent = `Fiche de suivi des refroidissements · ${R.moisLabel(m)}`;
+      $('hist').innerHTML = d.list.length ? `<div class="hwrap"><table class="htable">
+        <thead><tr><th class="l" rowspan="2">Date</th><th class="l" rowspan="2">Produit</th><th rowspan="2">Quantité</th>
+          <th colspan="2">Avant (&gt; 63 °C)</th><th colspan="2">Après (&lt; 10 °C)</th><th rowspan="2">Durée</th><th rowspan="2">Visa</th><th rowspan="2">Statut</th><th rowspan="2" class="noprint"></th></tr>
+          <tr><th>Heure</th><th>Temp.</th><th>Heure</th><th>Temp.</th></tr></thead>
+        <tbody>${d.list.map((r) => `<tr>
+          <td class="l">${R.shortDate(r.date)}</td>
+          <td class="l wrap">${esc(r.produit)}${r.action ? `<br><small style="color:var(--danger)">Action : ${esc(r.action)}</small>` : ''}</td>
+          <td>${esc(r.quantite || '')}</td>
+          <td>${r.heureDebut}</td><td class="${r.tempDebut < 63 ? 'bad' : ''}">${R.deg(r.tempDebut)}</td>
+          <td>${r.heureFin || ''}</td><td class="${r.tempFin != null && r.tempFin >= 10 ? 'bad' : ''}">${r.tempFin == null ? '' : R.deg(r.tempFin)}</td>
+          <td class="${r.dureeMin > 120 ? 'bad' : ''}">${R.duree(r.dureeMin)}</td>
+          <td>${esc(r.visa || '')}</td><td>${statut(r)}</td>
+          <td class="noprint"><button class="x" type="button" data-edit="${esc(r.id)}" title="Modifier">✏️</button><button class="x" type="button" data-del="${esc(r.id)}" title="Supprimer">✕</button></td>
+        </tr>`).join('')}</tbody></table></div>` : '<div class="hist-empty">Aucun refroidissement ce mois-ci.</div>';
+      document.querySelectorAll('[data-edit]').forEach((b) => b.addEventListener('click', () => fill(cache.find((r) => r.id === b.dataset.edit), false)));
+      document.querySelectorAll('[data-del]').forEach((b) => b.addEventListener('click', async () => {
+        if (!confirm('Supprimer ce relevé ?')) return;
+        await fetch('api/releves/refroid/' + encodeURIComponent(b.dataset.del), { method: 'DELETE' });
+        if (editId === b.dataset.del) resetForm();
+        load();
+      }));
+    }
+    $('h-mois').addEventListener('change', load);
+    $('h-print').addEventListener('click', () => window.print());
+
+    R.loadTeam('team-list');
+    resetForm();
+    load();
+  </script>
+  <script src="/tabbar.js?v=9"></script>
+</body>
+</html>

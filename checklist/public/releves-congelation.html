@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Bœuf & Cow — Relevé congélation</title>
+  <link rel="stylesheet" href="styles.css?v=28">
+  <link rel="stylesheet" href="releves.css?v=1">
+</head>
+<body>
+  <header class="nav">
+    <div class="nav-inner">
+      <div class="brand">
+        <div class="logo">B</div>
+        <span class="name">BŒUF <span class="amp">&amp;</span> COW</span>
+        <span class="tag">Congélation</span>
+      </div>
+      <nav class="nav-links">
+        <a href="cuisine-accueil.html" class="back">🍳 Cuisine</a>
+        <a href="releves.html">🌡️ Relevés</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="noprint">
+      <a class="link-back" href="releves.html">← Relevés</a>
+      <h1 class="page-title" style="margin-top:8px">Relevé congélation</h1>
+      <p class="page-sub">Suivi des produits congelés sur place : dates, lot et sortie du congélateur.</p>
+    </div>
+
+    <!-- ===== Formulaire ===== -->
+    <section class="rform noprint" id="form">
+      <h2 id="f-title">🧊 Nouveau produit congelé</h2>
+      <label for="f-produit">Produit</label>
+      <input type="text" id="f-produit" list="prod-list" maxlength="120" placeholder="Ex. Fond de veau, joues de bœuf confites" autocomplete="off">
+      <datalist id="prod-list"></datalist>
+      <label for="f-cat">Catégorie</label>
+      <select id="f-cat"><option value="">— Choisir —</option></select>
+      <div class="hint">Elle fixe la date de fin de vie au congélateur.</div>
+      <div class="r2">
+        <div><label for="f-lot">N° de lot</label><input type="text" id="f-lot" maxlength="60" placeholder="Facultatif"></div>
+        <div><label for="f-qte">Quantité / portions</label><input type="text" id="f-qte" maxlength="40" placeholder="Ex. 3 kg, 12 portions"></div>
+      </div>
+      <fieldset>
+        <legend>Dates</legend>
+        <div class="r2">
+          <div><label for="f-fab">Fabrication ou réception</label><input type="date" id="f-fab"></div>
+          <div><label for="f-cong">Congélation</label><input type="date" id="f-cong"></div>
+          <div><label for="f-dlc">DLC / DDM initiale</label><input type="date" id="f-dlc"></div>
+          <div><label for="f-lim">Fin de vie au congélateur</label><input type="date" id="f-lim"></div>
+        </div>
+        <div class="hint" id="f-lim-hint"></div>
+      </fieldset>
+      <div class="r2">
+        <div><label for="f-temp">Température de l'enceinte °C</label><div style="display:flex;gap:6px">
+            <button type="button" id="f-sign" class="btn btn-grey" style="padding:0 14px;font-size:1.3rem;flex:0 0 auto" title="Changer le signe">−</button>
+            <input type="text" id="f-temp" inputmode="decimal" placeholder="ex. 18" autocomplete="off"></div>
+          <div class="hint" id="f-temp-hint">Idéalement −18 °C ou moins.</div></div>
+        <div><label for="f-visa">Visa</label><input type="text" id="f-visa" list="team-list" maxlength="60" placeholder="Prénom" autocomplete="off"></div>
+      </div>
+      <datalist id="team-list"></datalist>
+      <div class="actions">
+        <button class="btn btn-red" type="button" id="f-save">💾 Enregistrer</button>
+        <button class="btn btn-grey" type="button" id="f-cancel" hidden>Annuler la modification</button>
+        <span class="saved" id="f-msg"></span>
+      </div>
+      <details style="margin-top:14px" id="p-box">
+        <summary style="cursor:pointer;font-weight:800;color:var(--muted);font-size:.85rem">⚙️ Durées au congélateur par catégorie</summary>
+        <div class="hint" style="margin-top:8px">Durées maximales à −18 °C. Par défaut, le bas des fourchettes indicatives (prudent). Adaptez-les à votre plan de maîtrise sanitaire.</div>
+        <div id="p-durees" class="r2"></div>
+        <div class="actions"><button class="btn btn-grey" type="button" id="p-save">Enregistrer les durées</button> <span class="saved" id="p-msg"></span></div>
+      </details>
+    </section>
+
+    <div class="tabs2 noprint" style="margin-top:22px">
+      <button type="button" class="t2 on" data-vue="stock">🧊 Au congélateur</button>
+      <button type="button" class="t2" data-vue="sortis">📤 Sortis</button>
+    </div>
+    <div class="monthbar noprint" style="justify-content:flex-end">
+      <button class="btn btn-grey" type="button" id="h-print">🖨️ Imprimer la liste</button>
+    </div>
+    <div class="print-title" id="h-title"></div>
+    <div id="list"><div class="loading pulse">Chargement…</div></div>
+  </main>
+  <script src="releves.js?v=1"></script>
+  <script>
+    const { $ } = R;
+    let today = R.iso(new Date());
+    let categories = [];
+    const catOf = (k) => categories.find((c) => c.key === k);
+    let vue = 'stock';
+    let editId = null;
+    let cache = [];
+    let limTouched = false;
+
+    function proposeLimite() {
+      const c = $('f-cong').value;
+      const cat = catOf($('f-cat').value);
+      if (!limTouched && c) $('f-lim').value = cat ? R.addMonths(c, cat.mois) : '';
+      $('f-lim-hint').textContent = cat
+        ? `Calculée : date de congélation + ${cat.mois} mois (${cat.label.toLowerCase()}). Modifiable si besoin.`
+        : 'Choisissez la catégorie du produit : la date de fin de vie se calcule toute seule.';
+    }
+    $('f-cong').addEventListener('change', proposeLimite);
+    $('f-cat').addEventListener('change', () => { limTouched = false; proposeLimite(); });
+    // Produit déjà congelé auparavant : on reprend sa catégorie.
+    const lastCat = new Map();
+    $('f-produit').addEventListener('change', () => {
+      const k = lastCat.get($('f-produit').value.trim().toLowerCase());
+      if (k && !$('f-cat').value) { $('f-cat').value = k; limTouched = false; proposeLimite(); }
+    });
+    $('f-lim').addEventListener('input', () => { limTouched = true; });
+    // Le clavier numérique de l'iPhone n'a pas de « − » : bouton de signe, négatif par défaut.
+    let neg = true;
+    const setSign = (n) => { neg = n; $('f-sign').textContent = n ? '−' : '+'; checkTemp(); };
+    function readTemp() {
+      const raw = $('f-temp').value.trim();
+      if (/^[-−–]/.test(raw)) { $('f-temp').value = raw.replace(/^[-−–]\s*/, ''); neg = true; $('f-sign').textContent = '−'; }
+      const t = R.num($('f-temp').value);
+      return t == null || Number.isNaN(t) ? t : (neg ? -Math.abs(t) : Math.abs(t));
+    }
+    $('f-sign').addEventListener('click', () => { setSign(!neg); $('f-temp').focus(); });
+    $('f-temp').addEventListener('input', checkTemp);
+    function checkTemp() {
+      const t = readTemp();
+      const bad = t != null && !Number.isNaN(t) && t > -18;
+      $('f-temp-hint').textContent = bad ? '⚠️ Au-dessus de −18 °C : vérifiez le congélateur.' : 'Idéalement −18 °C ou moins.';
+      $('f-temp-hint').style.color = bad ? 'var(--danger)' : '';
+    }
+
+    function resetForm() {
+      editId = null; limTouched = false;
+      $('f-title').textContent = '🧊 Nouveau produit congelé';
+      $('f-cancel').hidden = true;
+      ['f-produit', 'f-cat', 'f-lot', 'f-qte', 'f-fab', 'f-dlc', 'f-temp'].forEach((id) => { $(id).value = ''; });
+      setSign(true);
+      $('f-cong').value = today; $('f-cong').max = today;
+      $('f-visa').value = R.who.get();
+      proposeLimite();
+    }
+    function fill(r) {
+      editId = r.id; limTouched = true;
+      $('f-title').textContent = `✏️ Modifier : ${r.produit}`;
+      $('f-cancel').hidden = false;
+      $('f-produit').value = r.produit; $('f-cat').value = r.categorie || ''; $('f-lot').value = r.lot || ''; $('f-qte').value = r.quantite || '';
+      $('f-fab').value = r.dateFabrication || ''; $('f-cong').value = r.dateCongelation;
+      $('f-dlc').value = r.dlcInitiale || ''; $('f-lim').value = r.dateLimite || '';
+      $('f-temp').value = r.tempEnceinte == null ? '' : String(Math.abs(r.tempEnceinte)).replace('.', ',');
+      setSign(r.tempEnceinte == null || r.tempEnceinte < 0);
+      $('f-visa').value = r.visa || '';
+      $('f-msg').textContent = '';
+      $('form').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    $('f-cancel').addEventListener('click', resetForm);
+    $('f-save').addEventListener('click', async () => {
+      const t = readTemp();
+      if (Number.isNaN(t)) { alert('Température invalide.'); return; }
+      const body = {
+        produit: $('f-produit').value.trim(), categorie: $('f-cat').value, lot: $('f-lot').value.trim(), quantite: $('f-qte').value.trim(),
+        dateFabrication: $('f-fab').value, dateCongelation: $('f-cong').value, dlcInitiale: $('f-dlc').value,
+        dateLimite: $('f-lim').value, tempEnceinte: t, visa: $('f-visa').value.trim(),
+      };
+      if (!body.produit) { alert('Indiquez le produit.'); $('f-produit').focus(); return; }
+      if (!body.categorie) { alert('Choisissez la catégorie du produit.'); $('f-cat').focus(); return; }
+      if (!body.dateCongelation) { alert('Indiquez la date de congélation.'); return; }
+      if (!body.visa) { alert('Indiquez votre prénom (visa).'); $('f-visa').focus(); return; }
+      $('f-save').disabled = true;
+      try {
+        await R.json('api/releves/congel' + (editId ? '/' + encodeURIComponent(editId) : ''), { method: editId ? 'PUT' : 'POST', body });
+        R.who.set(body.visa);
+        resetForm();
+        $('f-msg').textContent = '✅ Enregistré';
+        load();
+      } catch (e) { alert('Enregistrement impossible : ' + e.message); }
+      $('f-save').disabled = false;
+    });
+
+    // Durées par catégorie.
+    function renderCats() {
+      const cur = $('f-cat').value;
+      $('f-cat').innerHTML = '<option value="">— Choisir —</option>' + categories.map((c) => `<option value="${c.key}">${esc(c.label)} · ${c.mois} mois</option>`).join('');
+      $('f-cat').value = cur;
+      $('p-durees').innerHTML = categories.map((c) => `<div><label>${esc(c.label)} <span style="font-weight:600">(défaut ${c.defaut})</span></label>
+        <select data-cat="${c.key}">${Array.from({ length: 24 }, (_, i) => `<option value="${i + 1}" ${i + 1 === c.mois ? 'selected' : ''}>${i + 1} mois</option>`).join('')}</select></div>`).join('');
+    }
+    $('p-save').addEventListener('click', async () => {
+      const durees = {};
+      $('p-durees').querySelectorAll('select').forEach((s) => { durees[s.dataset.cat] = Number(s.value); });
+      try {
+        const d = await R.json('api/releves/congel/config', { method: 'PUT', body: { durees } });
+        categories = d.categories; renderCats(); $('p-msg').textContent = '✅ Enregistré';
+        if (!limTouched) proposeLimite();
+      } catch (e) { alert(e.message); }
+    });
+
+    // ---------- Listes ----------
+    document.querySelectorAll('.t2').forEach((b) => b.addEventListener('click', () => {
+      vue = b.dataset.vue;
+      document.querySelectorAll('.t2').forEach((x) => x.classList.toggle('on', x === b));
+      load();
+    }));
+    $('h-print').addEventListener('click', () => window.print());
+
+    const jours = (a, b) => Math.round((new Date(b + 'T12:00:00') - new Date(a + 'T12:00:00')) / 86400000);
+    function etat(r) {
+      if (!r.dateLimite) return { cls: '', badge: '' };
+      const j = jours(today, r.dateLimite);
+      if (j < 0) return { cls: 'bad', badge: '<span class="badge bad">Date dépassée</span>' };
+      if (j <= 7) return { cls: 'warn', badge: `<span class="badge warn">${j === 0 ? 'Dernier jour' : `Plus que ${j} j`}</span>` };
+      return { cls: '', badge: '' };
+    }
+    async function load() {
+      let d;
+      try { d = await R.json('api/releves/congel?vue=' + vue); } catch (e) { $('list').innerHTML = '<div class="empty">Impossible de charger la liste.</div>'; return; }
+      const first = !categories.length;
+      today = d.today;
+      if (first) { categories = d.categories; renderCats(); }
+      if (first && !editId) { $('f-cong').max = today; proposeLimite(); }
+      for (const r of d.list) if (r.categorie && !lastCat.has(r.produit.toLowerCase())) lastCat.set(r.produit.toLowerCase(), r.categorie);
+      cache = d.list;
+      if (vue === 'stock') $('prod-list').innerHTML = [...new Set(d.list.map((r) => r.produit))].slice(0, 80).map((p) => `<option value="${esc(p)}">`).join('');
+      $('h-title').textContent = vue === 'stock' ? `Produits au congélateur · ${R.shortDate(today)}` : 'Produits sortis du congélateur';
+      if (!d.list.length) { $('list').innerHTML = `<div class="hist-empty">${vue === 'stock' ? 'Aucun produit au congélateur.' : 'Aucun produit sorti.'}</div>`; return; }
+      $('list').innerHTML = `<div class="hwrap"><table class="htable">
+        <thead><tr><th class="l">Produit</th><th>Catégorie</th><th>Lot</th><th>Quantité</th><th>Fabr. / récep.</th><th>Congélation</th><th>DLC initiale</th>
+          <th>Fin de vie</th><th>T° enceinte</th><th>Visa</th>${vue === 'sortis' ? '<th>Sortie</th>' : ''}<th class="noprint"></th></tr></thead>
+        <tbody>${d.list.map((r) => {
+          const e = vue === 'stock' ? etat(r) : { cls: '', badge: '' };
+          return `<tr>
+            <td class="l wrap"><b>${esc(r.produit)}</b> ${e.badge}</td>
+            <td>${esc((catOf(r.categorie) || {}).label || '')}</td>
+            <td>${esc(r.lot || '')}</td><td>${esc(r.quantite || '')}</td>
+            <td>${R.shortDate(r.dateFabrication)}</td><td>${R.shortDate(r.dateCongelation)}</td><td>${R.shortDate(r.dlcInitiale)}</td>
+            <td class="${e.cls === 'bad' ? 'bad' : ''}">${R.shortDate(r.dateLimite)}</td>
+            <td class="${r.tempEnceinte != null && r.tempEnceinte > -18 ? 'bad' : ''}">${r.tempEnceinte == null ? '' : R.deg(r.tempEnceinte)}</td>
+            <td>${esc(r.visa || '')}</td>
+            ${vue === 'sortis' ? `<td>${R.shortDate(r.dateSortie)}${r.sortiePar ? ` · ${esc(r.sortiePar)}` : ''}</td>` : ''}
+            <td class="noprint" style="white-space:nowrap">
+              ${vue === 'stock' ? `<button class="btn btn-red" type="button" data-out="${esc(r.id)}" style="padding:6px 10px;font-size:.8rem">Sortir</button>`
+                : `<button class="linkish" type="button" data-back="${esc(r.id)}" style="font-size:.8rem">Remettre</button>`}
+              <button class="x" type="button" data-edit="${esc(r.id)}" title="Modifier">✏️</button>
+              <button class="x" type="button" data-del="${esc(r.id)}" title="Supprimer">✕</button></td>
+          </tr>`;
+        }).join('')}</tbody></table></div>`;
+      document.querySelectorAll('[data-out]').forEach((b) => b.addEventListener('click', async () => {
+        const r = cache.find((x) => x.id === b.dataset.out);
+        let par = R.who.get();
+        if (!par) { par = prompt('Sorti par (prénom) ?') || ''; }
+        if (!confirm(`Sortir « ${r.produit} » du congélateur aujourd'hui${par ? ` (par ${par})` : ''} ?`)) return;
+        await R.json(`api/releves/congel/${encodeURIComponent(r.id)}/sortie`, { method: 'POST', body: { par } }).catch((e) => alert(e.message));
+        load();
+      }));
+      document.querySelectorAll('[data-back]').forEach((b) => b.addEventListener('click', async () => {
+        await R.json(`api/releves/congel/${encodeURIComponent(b.dataset.back)}/sortie`, { method: 'POST', body: { annuler: true } }).catch((e) => alert(e.message));
+        load();
+      }));
+      document.querySelectorAll('[data-edit]').forEach((b) => b.addEventListener('click', () => fill(cache.find((x) => x.id === b.dataset.edit))));
+      document.querySelectorAll('[data-del]').forEach((b) => b.addEventListener('click', async () => {
+        if (!confirm('Supprimer définitivement cette ligne ?')) return;
+        await fetch('api/releves/congel/' + encodeURIComponent(b.dataset.del), { method: 'DELETE' });
+        if (editId === b.dataset.del) resetForm();
+        load();
+      }));
+    }
+
+    R.loadTeam('team-list');
+    resetForm();
+    load();
+  </script>
+  <script src="/tabbar.js?v=9"></script>
+</body>
+</html>

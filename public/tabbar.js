@@ -10,7 +10,7 @@
   const path = location.pathname;
   const q = location.search;
   const is = (...pages) => pages.includes(path);
-  const cuisineCtx = /\/cuisine\/|\/checklist\/(cuisine|resp)/.test(path)
+  const cuisineCtx = /\/cuisine\/|\/checklist\/(cuisine|resp|releves)/.test(path)
     || (path === '/checklist/session.html' && /from=(cuisine|resp)/.test(q))
     || (path === '/checklist/rapports.html' && /scope=cuisine/.test(q))
     || path === '/responsable-cuisine.html';
@@ -36,7 +36,7 @@
       { icon: '⚙️', label: 'Admin', href: '/admin.html', active: (p) => p === '/admin.html' || p === '/checklist/admin.html' },
     ],
     cuisine: [
-      { icon: '🧑‍🍳', label: 'Cuisine', href: '/checklist/cuisine-accueil.html', active: (p) => p === '/checklist/cuisine-accueil.html' },
+      { icon: '🧑‍🍳', label: 'Cuisine', href: '/checklist/cuisine-accueil.html', active: (p) => p === '/checklist/cuisine-accueil.html' || p.startsWith('/checklist/releves') },
       { icon: '✅', label: 'Check-lists', href: '/checklist/cuisine.html', active: (p) => is('/checklist/cuisine.html', '/checklist/resp-cuisine.html', '/checklist/session.html') },
       { icon: '⚖️', label: 'Coûts', href: '/checklist/cuisine-couts.html', active: (p) => p === '/checklist/cuisine-couts.html' },
       { icon: '👥', label: 'Groupes', href: '/checklist/cuisine-groupes.html', active: (p) => p === '/checklist/cuisine-groupes.html' },

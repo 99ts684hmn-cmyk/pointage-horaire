@@ -1,0 +1,16 @@
+{
+  "name": "Bœuf & Cow",
+  "short_name": "Bœuf & Cow",
+  "description": "Espace de gestion du restaurant Bœuf & Cow",
+  "lang": "fr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f4f0e8",
+  "theme_color": "#f4f0e8",
+  "icons": [
+    { "src": "/logo-192.png", "sizes": "192x192" },
+    { "src": "/logo-512.png", "sizes": "512x512" },
+    { "src": "/apple-touch-icon.png", "sizes": "180x180" }
+  ]
+}

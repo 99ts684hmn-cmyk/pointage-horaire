@@ -56,10 +56,14 @@ app.use(express.json());
 // (pointage + /checklist + /cuisine) exige un cookie d'accès valide. Sans code,
 // la barrière est INACTIVE → déploiement non disruptif : on l'active en posant
 // un code depuis l'admin. Changer le code invalide tous les cookies existants.
+// Fichiers lus par l'iPhone pour installer l'appli et recevoir les notifications
+// (le téléphone les demande sans le cookie d'accès) : sans donnée sensible.
+const GATE_FREE = new Set(['/manifest.webmanifest', '/sw.js', '/logo-192.png', '/logo-512.png', '/apple-touch-icon.png', '/favicon-32.png']);
 app.use((req, res, next) => {
   const expected = gateToken();
   if (!expected) return next();                 // pas de code → barrière inactive
   if (req.path === '/api/gate') return next();  // endpoint de saisie du code
+  if (GATE_FREE.has(req.path)) return next();   // fichiers de l'appli écran d'accueil
   if (safeEq(parseCookies(req)[GATE_COOKIE], expected)) return next();
   if (req.method === 'GET' && (req.headers.accept || '').includes('text/html')) {
     res.set('Cache-Control', 'no-store');
@@ -132,6 +136,19 @@ try {
   console.log('  Check-lists monté sur /checklist');
 } catch (e) {
   console.error('  ⚠ Check-lists NON chargé (le pointage continue) :', e.message);
+}
+
+// --- Notifications sur téléphone (Web Push) ---------------------------------
+// Même protection : une panne ici ne doit jamais bloquer le pointage.
+try {
+  const push = require('./push');
+  app.use(push.router);
+  let relevesAlertes = null;
+  try { relevesAlertes = require('./checklist/releves').alertes; } catch (e) { /* check-lists absentes */ }
+  push.start([relevesAlertes]);
+  console.log('  Notifications activées');
+} catch (e) {
+  console.error('  ⚠ Notifications NON chargées (le pointage continue) :', e.message);
 }
 
 // Configuration publique (nom de l'établissement affiché dans l'interface).

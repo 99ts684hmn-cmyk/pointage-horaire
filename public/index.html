@@ -7,6 +7,10 @@
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=9">
   <link rel="icon" type="image/png" sizes="192x192" href="logo-192.png?v=9">
   <link rel="apple-touch-icon" href="apple-touch-icon.png?v=9">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Bœuf & Cow">
   <style>
     :root{
       --bg:#F6F5FB;
@@ -100,6 +104,15 @@
     .bday-top .bday-msg{font-size:.98rem}
     .jm-msg{font-size:1.02rem;font-weight:700;color:var(--dark)}
     .jm-card{border-left:4px solid var(--gold)}
+    .notif-banner{width:100%;max-width:720px;display:flex;align-items:center;gap:12px;margin:24px 0 0;position:relative;
+      background:#fff;border:1px solid var(--gold);border-radius:14px;padding:12px 40px 12px 14px;box-shadow:0 4px 14px rgba(31,33,32,.06)}
+    .notif-banner[hidden]{display:none}
+    .notif-toggle{font:inherit;font-size:inherit;border:0;background:none;color:var(--gold-dark);cursor:pointer;padding:0;text-decoration:underline}
+    .notif-banner .nb-ic{font-size:1.6rem;line-height:1}
+    .notif-banner .nb-t{display:flex;flex-direction:column;flex:1;min-width:0;font-size:.95rem}
+    .notif-banner .nb-t span{color:var(--muted);font-size:.82rem;line-height:1.35}
+    .notif-banner .nb-go{font:inherit;font-weight:800;border:0;border-radius:10px;padding:10px 14px;background:var(--gold);color:var(--on-accent,#fff);cursor:pointer}
+    .notif-banner .nb-x{position:absolute;top:4px;right:6px;border:0;background:none;font-size:1.3rem;color:var(--muted);cursor:pointer;padding:4px 8px}
   </style>
   <link rel="stylesheet" href="/missions.css?v=2">
   <script src="/icones.js?v=1" defer></script>
@@ -145,7 +158,10 @@
   <!-- Journée mondiale du jour (reste en bas) -->
   <section class="bday" id="jm" hidden></section>
 
-  <div class="foot"><a href="pointage.html">Administration</a> · Bœuf &amp; Cow</div>
+  <!-- Bandeau « Activer les notifications » (tout en bas, disparaît une fois activé) -->
+  <section class="notif-banner" id="notif-banner" hidden></section>
+
+  <div class="foot"><a href="pointage.html">Administration</a> · <span id="notif-foot"><a href="notifications.html">🔔 Notifications</a></span> · Bœuf &amp; Cow</div>
 
   <script>
     // --- Anniversaires du personnel -------------------------------------
@@ -218,6 +234,7 @@
       }).catch(function () { /* silencieux : pas d'anniv affiché si erreur */ });
     })();
   </script>
+  <script src="/notif-banner.js?v=5"></script>
   <script>
     // --- Missions du jour (design Missions) --------------------------------
     (function () {

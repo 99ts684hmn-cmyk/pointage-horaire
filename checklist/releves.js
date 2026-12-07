@@ -14,6 +14,8 @@ const { db, uid, nowISO } = require('./db');
 
 // Date du jour au fuseau Europe/Paris (le serveur peut tourner en UTC).
 const todayParis = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(new Date());
+// Heure actuelle à Paris, « HH:MM ».
+const hhmmParis = () => new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date());
 // 1 = lundi … 7 = dimanche
 function getDayOfWeek(dateStr) {
   const d = new Date(dateStr + 'T12:00:00').getDay();
@@ -130,6 +132,12 @@ const MAX_PRISES = 6;
 const DEFAULT_LABELS = ['Matin', 'Soir'];
 const TYPES = { positif: { tmin: 0, tmax: 4 }, negatif: { tmin: null, tmax: -18 } };
 
+// Heures limites par défaut : de 11 h (1re prise) à 22 h (dernière prise).
+function heureParDefaut(i, nb) {
+  const h = nb === 1 ? 11 : Math.round(11 + (i * 11) / (nb - 1));
+  return String(h).padStart(2, '0') + ':00';
+}
+
 function tempConfig() {
   let nb = Number(getJSON('releves_temp_nb_prises', 2));
   if (!Number.isInteger(nb) || nb < 1 || nb > MAX_PRISES) nb = 2;
@@ -139,6 +147,9 @@ function tempConfig() {
     const l = Array.isArray(labels) && typeof labels[i] === 'string' && labels[i].trim() ? labels[i].trim() : `Prise ${i + 1}`;
     prises.push({ n: i + 1, label: l });
   }
+  // Heure limite de chaque prise (notification si la prise n'est pas faite à cette heure).
+  const heures = getJSON('releves_temp_heures', []);
+  prises.forEach((p, i) => { p.heure = Array.isArray(heures) && isHeure(heures[i]) ? heures[i] : heureParDefaut(i, nb); });
   let ferme = getJSON('releves_temp_jours_fermeture', []);
   ferme = Array.isArray(ferme) ? ferme.filter((d) => Number.isInteger(d) && d >= 1 && d <= 7) : [];
   const enceintes = db.prepare('SELECT id, nom, type, tmin, tmax FROM temp_enceintes WHERE is_active = 1 ORDER BY ord, nom COLLATE NOCASE').all();
@@ -171,6 +182,9 @@ router.put('/api/releves/temp/config', (req, res) => {
   db.transaction(() => {
     if (b.nbPrises !== undefined) setJSON('releves_temp_nb_prises', nb);
     if (Array.isArray(b.libelles)) setJSON('releves_temp_libelles', b.libelles.slice(0, MAX_PRISES).map((l) => String(l || '').trim().slice(0, 30)));
+    if (Array.isArray(b.heures)) {
+      setJSON('releves_temp_heures', b.heures.slice(0, MAX_PRISES).map((h) => (isHeure(h) ? h : null)));
+    }
     if (Array.isArray(b.joursFermeture)) {
       setJSON('releves_temp_jours_fermeture', [...new Set(b.joursFermeture.map(Number).filter((d) => Number.isInteger(d) && d >= 1 && d <= 7))].sort());
     }
@@ -464,4 +478,55 @@ router.get('/api/releves/resume', (req, res) => {
   });
 });
 
+// =============================================================================
+//  Alertes à envoyer en notification (lues toutes les 5 minutes par push.js)
+// =============================================================================
+// Chaque alerte porte des « clés » : une clé déjà notifiée ne l'est plus jamais.
+const RAPPELS = [
+  { type: 'matin', heure: '09:00', fin: '11:00', title: '☀️ Le point de 9 h',
+    body: 'Prends le téléphone en salle et ouvre tes check-lists. Bonne journée et bon courage !' },
+  { type: 'soir', heure: '17:00', fin: '19:00', title: '🌆 Le point de 17 h',
+    body: 'Prends le téléphone et sers-toi des check-lists.' },
+];
+
+function alertes() {
+  const today = todayParis();
+  const hm = hhmmParis();
+  const out = [];
+
+  // Relevé de températures : prise non faite à son heure limite.
+  const cfg = tempConfig();
+  if (cfg.enceintes.length && !cfg.joursFermeture.includes(getDayOfWeek(today))) {
+    const rows = db.prepare('SELECT enceinte_id AS e, prise FROM temp_releves WHERE date = ?').all(today);
+    for (const p of cfg.prises) {
+      if (hm < p.heure) continue;
+      const manquantes = cfg.enceintes.filter((e) => !rows.some((r) => r.e === e.id && r.prise === p.n));
+      if (!manquantes.length) continue;
+      const noms = manquantes.map((e) => e.nom);
+      out.push({
+        type: 'temp',
+        keys: [`temp:${today}:${p.n}`],
+        title: `🌡️ Relevé « ${p.label} » pas encore fait`,
+        body: manquantes.length === cfg.enceintes.length
+          ? `Aucune température relevée (prévu avant ${p.heure.replace(':', ' h ')}).`
+          : `Manque : ${noms.slice(0, 4).join(', ')}${noms.length > 4 ? '…' : ''}.`,
+        url: '/checklist/releves-temperatures.html',
+        tag: `temp-${today}-${p.n}`,
+      });
+    }
+  }
+
+  // Rappels fixes du jour (textes voulus par le patron), sauf jours de fermeture.
+  // Envoyés une fois par jour, dans les 2 h qui suivent l'heure prévue
+  // (pas de rappel tardif après un redémarrage du serveur).
+  if (!cfg.joursFermeture.includes(getDayOfWeek(today))) {
+    for (const r of RAPPELS) {
+      if (hm < r.heure || hm >= r.fin) continue;
+      out.push({ type: r.type, keys: [`${r.type}:${today}`], title: r.title, body: r.body, url: '/checklist/', tag: `${r.type}-${today}` });
+    }
+  }
+  return out;
+}
+
+router.alertes = alertes;
 module.exports = router;

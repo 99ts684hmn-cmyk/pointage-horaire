@@ -6,13 +6,10 @@
   <title>Bœuf &amp; Cow — Avantages staff</title>
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root{
-      --bg:#f4f0e8; --gold:#c59d5f; --gold-dark:#8a6b32; --primary:#bf272d;
-      --dark:#1f2120; --muted:#5a5550; --card:#fff; --border:#e8e2d9;
+      --bg:#F6F5FB; --gold:#5B47E0; --gold-dark:#4532C4; --primary:#5B47E0;
+      --dark:#1E1A3A; --muted:#77728F; --card:#fff; --border:#E6E3F2;
     }
     *{box-sizing:border-box}
     [hidden]{display:none !important}
@@ -24,10 +21,10 @@
     .wrap{max-width:760px; margin:0 auto}
     .top{display:flex; align-items:center; gap:14px; margin:4px 0 6px}
     .top a.back{color:var(--gold-dark); text-decoration:none; font-weight:700; font-size:.95rem; white-space:nowrap}
-    .top h1{margin:0; font-size:1.1rem; font-weight:800; letter-spacing:.08em; text-transform:uppercase}
+    .top h1{margin:0; font-size:1.1rem; font-weight:800; letter-spacing:0; text-transform:none}
     .sub{color:var(--muted); font-size:.88rem; margin:0 0 16px}
     .card{background:var(--card); border:2px solid var(--border); border-radius:16px; padding:16px; margin:0 0 16px}
-    .card h2{margin:0 0 12px; font-size:.82rem; font-weight:900; letter-spacing:.07em; text-transform:uppercase; color:var(--gold-dark)}
+    .card h2{margin:0 0 12px; font-size:.82rem; font-weight:900; letter-spacing:0; text-transform:none; color:var(--gold-dark)}
     .form{display:grid; grid-template-columns:1.2fr 1.2fr .9fr auto; gap:10px; align-items:end}
     /* Ordinateur : le bouton reste au bout de la première ligne, les champs en plus passent dessous */
     .form .btn{grid-column:4; grid-row:1}
@@ -51,25 +48,25 @@
     select:focus, input:focus{outline:2px solid var(--gold); outline-offset:0; border-color:var(--gold)}
     .btn{border:0; border-radius:11px; padding:12px 16px; font-weight:800; font-size:.95rem; font-family:inherit; cursor:pointer; min-height:46px; white-space:nowrap}
     .btn:disabled{opacity:.5; cursor:default}
-    .btn-gold{background:var(--gold); color:#1f2120}
+    .btn-gold{background:var(--gold); color:#1E1A3A}
     .btn-red{background:var(--primary); color:#fff}
-    .btn-grey{background:#efe9dc; color:var(--dark)}
+    .btn-grey{background:#F1EFFA; color:var(--dark)}
     .msg{min-height:1.3em; margin-top:8px; font-size:.88rem; font-weight:700; color:#1e7a45}
     .msg.err{color:var(--primary)}
     .period{font-size:.85rem; color:var(--muted); margin:-6px 0 10px}
     .tw{overflow-x:auto; -webkit-overflow-scrolling:touch; border:1.5px solid var(--border); border-radius:12px}
     table{border-collapse:collapse; width:100%; min-width:520px; font-size:.93rem}
     th, td{padding:10px 8px; text-align:center; border-bottom:1px solid var(--border)}
-    thead th{background:#f6efe2; font-size:.72rem; font-weight:900; letter-spacing:.05em; text-transform:uppercase; color:var(--gold-dark); line-height:1.25}
+    thead th{background:#F1EFFA; font-size:.72rem; font-weight:900; letter-spacing:0; text-transform:none; color:var(--gold-dark); line-height:1.25}
     th:first-child, td:first-child{text-align:left; padding-left:12px; font-weight:800; position:sticky; left:0; background:#fff; z-index:1}
-    thead th:first-child{background:#f6efe2}
+    thead th:first-child{background:#F1EFFA}
     tbody tr:last-child td{border-bottom:0}
     td.n{font-weight:800; font-size:1.05rem}
-    td.n.z{color:#c9c2b6; font-weight:600}
-    td.n.z.c{color:#a89f90}
+    td.n.z{color:#A9A4C2; font-weight:600}
+    td.n.z.c{color:#A9A4C2}
     td.d{color:var(--muted); white-space:nowrap}
-    tfoot td{background:#faf7f1; font-weight:900; border-top:2px solid var(--border); border-bottom:0}
-    tfoot td:first-child{background:#faf7f1}
+    tfoot td{background:#F1EFFA; font-weight:900; border-top:2px solid var(--border); border-bottom:0}
+    tfoot td:first-child{background:#F1EFFA}
     /* Téléphone : le tableau tient en entier dans la largeur de l'écran */
     @media (max-width:640px){
       .card{padding:14px 12px}
@@ -86,9 +83,9 @@
     /* Le bouton occupe toute la case : zone de toucher d'au moins 44 px de haut sur téléphone */
     td.n.c{padding:0}
     td.n .cell{display:block; width:100%; min-height:44px; border:0; background:transparent; font:inherit; color:inherit; cursor:pointer;
-      padding:10px 2px; margin:0; border-radius:0; -webkit-tap-highlight-color:rgba(197,157,95,.25); touch-action:manipulation}
+      padding:10px 2px; margin:0; border-radius:0; -webkit-tap-highlight-color:rgba(91,71,224,.25); touch-action:manipulation}
     td.n .cell:active{background:#f0e6d2}
-    td.n .cell:hover, td.n .cell:focus-visible{background:#f6efe2; outline:0}
+    td.n .cell:hover, td.n .cell:focus-visible{background:#F1EFFA; outline:0}
     .tip{font-size:.8rem; color:var(--muted); margin:8px 2px 0}
     /* Fenêtre de saisie rapide : croix en haut à gauche, Enregistrer en bas à droite */
     .ov{position:fixed; inset:0; background:rgba(0,0,0,.55); display:none; align-items:center; justify-content:center; padding:16px; z-index:60}
@@ -99,14 +96,14 @@
       .ov{align-items:flex-start; padding-top:calc(env(safe-area-inset-top, 0px) + 14px)}
     }
     .qm{position:relative; background:#fff; border-radius:16px; width:100%; max-width:380px; padding:18px 18px 16px; box-shadow:0 8px 28px rgba(0,0,0,.25)}
-    .qm .qx{position:absolute; top:10px; left:10px; width:36px; height:36px; border:0; border-radius:50%; background:#efe9dc; color:var(--dark);
+    .qm .qx{position:absolute; top:10px; left:10px; width:36px; height:36px; border:0; border-radius:50%; background:#F1EFFA; color:var(--dark);
       font-size:1.05rem; font-weight:800; line-height:1; cursor:pointer; font-family:inherit}
     .qm h3{margin:2px 0 2px 46px; font-size:1.1rem; font-weight:800; line-height:1.25}
     .qm .qsub{margin:0 0 14px 46px; font-size:.85rem; color:var(--muted)}
     .qm .choice{display:grid; grid-template-columns:1fr 1fr; gap:10px}
     .qm .choice button{border:2px solid var(--border); background:#fff; border-radius:12px; padding:16px 8px; font:inherit; font-weight:800; font-size:1.05rem;
       color:var(--dark); cursor:pointer}
-    .qm .choice button.on{border-color:var(--gold-dark); background:#f6efe2}
+    .qm .choice button.on{border-color:var(--gold-dark); background:#F1EFFA}
     .qm .qtimes{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px}
     .qm .qtimes > div{min-width:0}
     .qm .qmsg{min-height:1.3em; margin-top:10px; font-size:.86rem; font-weight:700; color:var(--primary)}
@@ -118,18 +115,20 @@
     .entry:last-child{border-bottom:0}
     .entry .ed{color:var(--muted); white-space:nowrap; flex:0 0 auto; min-width:74px}
     .entry .en{flex:1; min-width:0}
-    .entry .x{flex:0 0 auto; border:0; background:#efe9dc; color:var(--dark); border-radius:50%; width:32px; height:32px; font-weight:800; cursor:pointer; font-family:inherit}
+    .entry .x{flex:0 0 auto; border:0; background:#F1EFFA; color:var(--dark); border-radius:50%; width:32px; height:32px; font-weight:800; cursor:pointer; font-family:inherit}
     .entry .yes{flex:0 0 auto; border:0; background:var(--primary); color:#fff; border-radius:9px; padding:7px 10px; font-weight:800; cursor:pointer; font-family:inherit; font-size:.82rem}
-    .entry .no{flex:0 0 auto; border:0; background:#efe9dc; color:var(--dark); border-radius:9px; padding:7px 10px; font-weight:800; cursor:pointer; font-family:inherit; font-size:.82rem}
+    .entry .no{flex:0 0 auto; border:0; background:#F1EFFA; color:var(--dark); border-radius:9px; padding:7px 10px; font-weight:800; cursor:pointer; font-family:inherit; font-size:.82rem}
     .raz{display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:14px}
     .raz .hint{font-size:.82rem; color:var(--muted); flex:1 1 200px}
-    .confirm{margin-top:14px; padding:12px; border:2px solid #c0392b; border-radius:12px; background:#fdf1ef}
-    .confirm .q{font-weight:800; color:#9e1f24; line-height:1.4}
+    .confirm{margin-top:14px; padding:12px; border:2px solid #E04668; border-radius:12px; background:#fdf1ef}
+    .confirm .q{font-weight:800; color:#4532C4; line-height:1.4}
     .confirm .row{display:flex; gap:8px; flex-wrap:wrap; margin-top:10px}
     .arch{border:1.5px solid var(--border); border-radius:12px; padding:2px 12px; margin:0 0 10px; background:#fff}
     .arch summary{color:var(--dark)}
     .arch .tw{margin:6px 0 12px}
   </style>
+  <link rel="stylesheet" href="/missions.css?v=1">
+  <script src="/icones.js?v=1" defer></script>
 </head>
 <body>
   <div class="wrap">

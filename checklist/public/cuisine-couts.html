@@ -17,33 +17,33 @@
     /* Champ de poids + bouton « + » (le clavier numérique de l'iPhone n'a pas de +). */
     .addfield { display: flex; gap: 6px; }
     .addfield input { flex: 1; min-width: 0; }
-    .addfield .plus { flex: 0 0 46px; border: 1.5px solid var(--gold); border-radius: 10px; background: #fbf3e3; color: var(--gold-dark);
+    .addfield .plus { flex: 0 0 46px; border: 1.5px solid var(--gold); border-radius: 10px; background: #F1EFFA; color: var(--gold-dark);
       font-size: 1.5rem; font-weight: 900; font-family: inherit; cursor: pointer; line-height: 1; }
     .sum { font-size: .85rem; font-weight: 800; color: var(--gold-dark); margin-top: 4px; }
     .sum:empty { display: none; }
     /* Onglets Ratio viande / Ratio ribs / Pertes */
-    .tabs2 { display: flex; gap: 6px; margin: 16px 0 0; background: #eee7db; padding: 4px; border-radius: 12px; }
+    .tabs2 { display: flex; gap: 6px; margin: 16px 0 0; background: #F1EFFA; padding: 4px; border-radius: 12px; }
     .tabs2 .t2 { flex: 1; border: 0; border-radius: 9px; padding: 10px 8px; font: inherit; font-weight: 800; font-size: .95rem;
       background: transparent; color: var(--muted); cursor: pointer; }
     .tabs2 .t2.on { background: #fff; color: var(--dark); box-shadow: 0 2px 8px rgba(0,0,0,.08); }
     @media (max-width: 420px) { .tabs2 .t2 { font-size: .8rem; padding: 10px 2px; } }
     /* Ratio ribs : bandeau des constantes (quantités + prix) */
     .prixbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0 0 14px; padding: 10px 12px;
-      background: #fbf3e3; border: 1.5px solid var(--gold); border-radius: 12px; font-size: .88rem; }
-    .prixbar .pb-t { font-weight: 900; text-transform: uppercase; letter-spacing: .05em; font-size: .72rem; color: var(--gold-dark); flex: 1 1 100%; }
+      background: #F1EFFA; border: 1.5px solid var(--gold); border-radius: 12px; font-size: .88rem; }
+    .prixbar .pb-t { font-weight: 900; text-transform:none; letter-spacing:0; font-size: .72rem; color: var(--gold-dark); flex: 1 1 100%; }
     .prixbar .pb-v { flex: 1 1 200px; min-width: 0; color: var(--dark); line-height: 1.5; }
     .prixbar .btn { flex: 0 0 auto; padding: 7px 12px; }
-    .miss { color: #9e1f24 !important; font-weight: 800; }
+    .miss { color: #4532C4 !important; font-weight: 800; }
     /* Fiche perte : unité et personne */
     select.unit, select.who { border: 1.5px solid var(--border); border-radius: 10px; padding: 12px 10px; font-size: 1rem;
       font-weight: 700; font-family: inherit; color: var(--dark); background: #fff; }
     select.unit { flex: 0 0 120px; }
     select.who { width: 100%; }
-    .rec .rq { flex: 0 0 auto; font-size: 1rem; font-weight: 900; color: #9e1f24; min-width: 70px; }
+    .rec .rq { flex: 0 0 auto; font-size: 1rem; font-weight: 900; color: #4532C4; min-width: 70px; }
     /* Lignes cliquables → fiche complète */
     .rec-btn { width: 100%; text-align: left; font: inherit; cursor: pointer; }
     .rec-btn:hover { border-color: var(--gold); }
-    .rec .rgo { flex: 0 0 auto; color: #b3ab9d; font-size: 1.4rem; line-height: 1; align-self: center; }
+    .rec .rgo { flex: 0 0 auto; color: #A9A4C2; font-size: 1.4rem; line-height: 1; align-self: center; }
     .rec .modif { color: #2f6fb5; font-weight: 700; }
     /* Fiche (fenêtre) */
     #fiche h2 { margin: 0 0 4px; font-size: 1.15rem; }
@@ -53,10 +53,10 @@
     .factions[hidden], .fconfirm[hidden] { display: none; }
     /* Fiche : croix de fermeture (reste visible quand la fiche défile) + confirmation de suppression */
     .modal .fx { position: sticky; top: 0; float: right; z-index: 2; width: 36px; height: 36px; margin: -8px -8px 0 10px; padding: 0;
-      border: 0; border-radius: 50%; background: #efe9dc; color: var(--dark); font-size: 1.05rem; font-weight: 800; line-height: 1; cursor: pointer; }
+      border: 0; border-radius: 50%; background: #F1EFFA; color: var(--dark); font-size: 1.05rem; font-weight: 800; line-height: 1; cursor: pointer; }
     .modal .fx:hover { background: #e3dbc9; }
-    .fconfirm { margin-top: 14px; padding: 12px; border: 2px solid #c0392b; border-radius: 12px; background: #fdf1ef; }
-    .fconfirm .fc-q { font-weight: 800; color: #9e1f24; }
+    .fconfirm { margin-top: 14px; padding: 12px; border: 2px solid #E04668; border-radius: 12px; background: #fdf1ef; }
+    .fconfirm .fc-q { font-weight: 800; color: #4532C4; }
     .fconfirm .factions { margin-top: 10px; }
     .btn-green { background: #2e8b57; color: #fff; }
     .btn-blue { background: #2f6fb5; color: #fff; }
@@ -78,21 +78,21 @@
       .line { padding: 7px 9px; font-size: .9rem; }
       .big .val { font-size: 2rem; }
     }
-    .sum.bad { color: #9e1f24; }
+    .sum.bad { color: #4532C4; }
     @media (max-width: 420px) { .row2 { grid-template-columns: 1fr; } }
 
     .result { background: #fff; border: 2px solid var(--gold); border-radius: 14px; padding: 16px; }
     .result.empty { border-color: var(--border); color: var(--muted); font-size: .9rem; text-align: center; padding: 22px 16px; }
     .big { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
-    .big .lbl { font-weight: 900; text-transform: uppercase; letter-spacing: .06em; font-size: .85rem; color: var(--gold-dark); }
-    .big .val { font-size: 2.4rem; font-weight: 900; color: #9e1f24; line-height: 1; }
+    .big .lbl { font-weight: 900; text-transform:none; letter-spacing:0; font-size: .85rem; color: var(--gold-dark); }
+    .big .val { font-size: 2.4rem; font-weight: 900; color: #4532C4; line-height: 1; }
     .bar { height: 12px; border-radius: 999px; background: #e8f3ec; overflow: hidden; margin: 0 0 12px; }
-    .bar i { display: block; height: 100%; background: #c0392b; }
+    .bar i { display: block; height: 100%; background: #E04668; }
     .big.ratio { margin-bottom: 12px; }
     /* Ratio viande : options à cocher (garniture / sauce, flambage) */
     .opts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 14px 0 2px; padding: 10px 12px;
-      border: 1.5px solid var(--border); border-radius: 10px; background: #fbf8f1; }
-    .opts .opts-t { flex: 1 1 100%; font-weight: 900; text-transform: uppercase; letter-spacing: .05em; font-size: .72rem; color: var(--gold-dark); }
+      border: 1.5px solid var(--border); border-radius: 10px; background: #F1EFFA; }
+    .opts .opts-t { flex: 1 1 100%; font-weight: 900; text-transform:none; letter-spacing:0; font-size: .72rem; color: var(--gold-dark); }
     .calc label.opt { display: inline-flex; align-items: center; gap: 8px; margin: 0; font-size: .95rem; font-weight: 700; color: var(--dark); cursor: pointer; }
     .calc label.opt input[type="checkbox"] { width: 22px; height: 22px; padding: 0; margin: 0; flex: 0 0 auto; border: 0;
       -webkit-appearance: checkbox; appearance: auto; accent-color: var(--gold-dark); cursor: pointer; }
@@ -101,10 +101,10 @@
     .big.ratio .val { color: #1e7a45; text-align: right; }
     .big.ratio .val small { display: block; font-size: .95rem; font-weight: 800; margin-top: 4px; white-space: nowrap; }
     .lines { display: flex; flex-direction: column; gap: 6px; }
-    .line { display: flex; justify-content: space-between; gap: 10px; padding: 8px 10px; background: #faf7f1; border-radius: 9px; font-size: .95rem; }
+    .line { display: flex; justify-content: space-between; gap: 10px; padding: 8px 10px; background: #F1EFFA; border-radius: 9px; font-size: .95rem; }
     .line b { color: var(--dark); }
-    .line.cost { background: #fbf3e3; border: 1.5px solid var(--gold); }
-    .warn { color: #9e1f24; font-weight: 700; font-size: .9rem; margin-top: 8px; }
+    .line.cost { background: #F1EFFA; border: 1.5px solid var(--gold); }
+    .warn { color: #4532C4; font-weight: 700; font-size: .9rem; margin-top: 8px; }
     /* Prix portion × coefficients */
     .coefs { width: 100%; border-collapse: separate; border-spacing: 0; margin-top: 10px; font-size: .9rem; border: 1.5px solid var(--gold); border-radius: 10px; overflow: hidden; }
     .coefs th, .coefs td { padding: 7px 3px; text-align: center; white-space: nowrap; font-size: .84rem; }
@@ -116,25 +116,27 @@
 
     /* Historique des enregistrements, groupés par date. */
     .hist { margin: 26px 0 10px; }
-    .hist h2 { font-size: 1.05rem; font-weight: 900; text-transform: uppercase; letter-spacing: .04em; margin: 0 0 10px; color: var(--dark); }
+    .hist h2 { font-size: 1.05rem; font-weight: 900; text-transform:none; letter-spacing:0; margin: 0 0 10px; color: var(--dark); }
     .hist-day { margin: 0 0 14px; }
-    .hist-date { font-weight: 900; font-size: .82rem; text-transform: uppercase; letter-spacing: .06em; color: var(--gold-dark);
-      border-bottom: 1px solid rgba(197,157,95,.45); padding-bottom: 4px; margin-bottom: 6px; }
+    .hist-date { font-weight: 900; font-size: .82rem; text-transform:none; letter-spacing:0; color: var(--gold-dark);
+      border-bottom: 1px solid rgba(91,71,224,.45); padding-bottom: 4px; margin-bottom: 6px; }
     .rec { display: flex; gap: 10px; align-items: flex-start; background: #fff; border: 1.5px solid var(--border); border-radius: 11px; padding: 9px 11px; margin-bottom: 6px; }
-    .rec .rp { flex: 0 0 auto; font-size: 1.25rem; font-weight: 900; color: #9e1f24; min-width: 70px; }
+    .rec .rp { flex: 0 0 auto; font-size: 1.25rem; font-weight: 900; color: #4532C4; min-width: 70px; }
     .rec .rd { flex: 1; min-width: 0; font-size: .86rem; line-height: 1.4; color: var(--muted); }
     .rec .rd b { color: var(--dark); }
-    .rec .rx { flex: 0 0 auto; border: 0; background: none; color: #b3ab9d; font-size: 1.1rem; cursor: pointer; padding: 2px 4px; }
-    .rec .rx:hover { color: #9e1f24; }
+    .rec .rx { flex: 0 0 auto; border: 0; background: none; color: #A9A4C2; font-size: 1.1rem; cursor: pointer; padding: 2px 4px; }
+    .rec .rx:hover { color: #4532C4; }
     .hist-empty { color: var(--muted); font-size: .9rem; padding: 8px 2px; }
   </style>
+  <link rel="stylesheet" href="/missions.css?v=1">
+  <script src="/icones.js?v=1" defer></script>
 </head>
 <body>
   <header class="nav">
     <div class="nav-inner">
       <div class="brand">
         <div class="logo">B</div>
-        <span class="name">BŒUF <span class="amp">&amp;</span> COW</span>
+        <span class="name">Bœuf <span class="amp">&amp;</span> Cow</span>
         <span class="tag">Coûts matière</span>
       </div>
       <nav class="nav-links">

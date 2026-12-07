@@ -45,7 +45,7 @@ let employees = [];
 let selectedEmp = '';
 let customName = '';
 
-const CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff8f0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>';
+const CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>';
 
 async function fetchSession() {
   const r = await fetch(`api/sessions/${encodeURIComponent(sessionId)}`);

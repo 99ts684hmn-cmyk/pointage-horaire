@@ -50,7 +50,7 @@
   <div class="wrap">
     <a class="back" href="/">← Accueil</a>
     <h1>🔔 Notifications</h1>
-    <p class="sub">Recevoir une alerte sur ce téléphone quand un relevé de températures est oublié ou qu'un produit congelé arrive en fin de vie.</p>
+    <p class="sub">Chaque matin à 9 h, une notification sur ce téléphone : relevés de températures du jour et produits congelés à surveiller.</p>
 
     <!-- 1. Appli pas encore sur l'écran d'accueil (iPhone) -->
     <section class="card" id="c-install" hidden>
@@ -91,10 +91,10 @@
     <section class="card" id="c-on" hidden>
       <div class="state"><span class="ic">✅</span><span>Notifications activées sur ce téléphone<br><small class="muted" id="on-label"></small></span></div>
       <h2 style="margin-top:14px">Je veux être prévenu pour :</h2>
+      <label class="chk"><input type="checkbox" id="t-matin"><span>Le point de 9 h
+        <small>Relevés de températures du jour (sauf jours de fermeture) et produits congelés en fin de vie dépassée ou dans les 7 jours.</small></span></label>
       <label class="chk"><input type="checkbox" id="t-temp"><span>Relevé de températures oublié
-        <small>Si une prise n'est pas faite à son heure limite (pas les jours de fermeture).</small></span></label>
-      <label class="chk"><input type="checkbox" id="t-congel"><span>Produits congelés en fin de vie
-        <small>7 jours avant la date de fin de vie, puis quand elle est dépassée (vers 9 h).</small></span></label>
+        <small>En plus : une alerte si une prise n'est pas faite à son heure limite.</small></span></label>
       <button class="btn-light" id="b-test">Envoyer une notification d'essai</button>
       <button class="btn-red" id="b-off">Désactiver sur ce téléphone</button>
       <div class="msg" id="m-on"></div>
@@ -144,7 +144,7 @@
         show('c-on');
         $('on-label').textContent = st.label || '';
         $('t-temp').checked = st.types.includes('temp');
-        $('t-congel').checked = st.types.includes('congel');
+        $('t-matin').checked = st.types.includes('matin');
         return;
       }
       if (Notification.permission === 'denied') { show('c-denied'); return; }
@@ -153,7 +153,7 @@
       if (!$('label').value) $('label').value = isIOS ? 'iPhone' : 'Téléphone';
     }
 
-    const types = () => ['temp', 'congel'].filter((t) => $('t-' + t).checked);
+    const types = () => ['matin', 'temp'].filter((t) => $('t-' + t).checked);
 
     $('b-on').addEventListener('click', async () => {
       msg('m-off', '');
@@ -163,7 +163,7 @@
         if (perm !== 'granted') { await refresh(); if (perm !== 'denied') msg('m-off', 'Autorisation non donnée.'); return; }
         const { publicKey } = await fetch('/api/push/key').then((r) => r.json());
         const s = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(publicKey) });
-        await post('/api/push/subscribe', { subscription: s.toJSON(), label: $('label').value, types: ['temp', 'congel'] });
+        await post('/api/push/subscribe', { subscription: s.toJSON(), label: $('label').value, types: ['matin'] });
         await refresh();
         msg('m-on', 'C\'est activé. Essayez « Envoyer une notification d\'essai ».', true);
       } catch (e) {
@@ -179,7 +179,7 @@
       } catch (e) { msg('m-on', e.message); }
     }
     $('t-temp').addEventListener('change', saveTypes);
-    $('t-congel').addEventListener('change', saveTypes);
+    $('t-matin').addEventListener('change', saveTypes);
 
     $('b-test').addEventListener('click', async () => {
       $('b-test').disabled = true; msg('m-on', '');

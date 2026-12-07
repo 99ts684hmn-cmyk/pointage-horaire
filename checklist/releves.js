@@ -489,7 +489,9 @@ function addDays(iso, n) {
   return d.toISOString().slice(0, 10);
 }
 const CONGEL_PREAVIS_JOURS = 7;
-const CONGEL_HEURE = '09:00';
+const MATIN_HEURE = '09:00';
+const heureFr = (hm) => hm.replace(/^0/, '').replace(':00', ' h').replace(':', ' h ');
+const MATIN_FIN = '11:00';
 
 function alertes() {
   const today = todayParis();
@@ -518,30 +520,33 @@ function alertes() {
     }
   }
 
-  // Congélation : 7 jours avant la date de fin de vie, puis le lendemain de celle-ci.
-  if (hm >= CONGEL_HEURE) {
+  // Notification du matin (9 h) : relevés du jour à faire + produits congelés
+  // en fin de vie (dépassée, ou dans les 7 jours). Une fois par jour, et seulement
+  // entre 9 h et 11 h (pas de « bonjour » tardif après un redémarrage du serveur).
+  // Les jours de fermeture, rien n'est envoyé s'il n'y a rien à signaler.
+  if (hm >= MATIN_HEURE && hm < MATIN_FIN) {
+    const lignes = [];
+    const ferme = cfg.joursFermeture.includes(getDayOfWeek(today));
+    if (cfg.enceintes.length && !ferme) {
+      lignes.push(`🌡️ Relevés du jour : ${cfg.prises.map((p) => `${p.label} (avant ${heureFr(p.heure)})`).join(', ')}.`);
+    }
     const limite = addDays(today, CONGEL_PREAVIS_JOURS);
-    const stock = db.prepare(`SELECT id, produit, date_limite AS d FROM congel_releves
+    const stock = db.prepare(`SELECT produit, date_limite AS d FROM congel_releves
       WHERE date_sortie IS NULL AND date_limite IS NOT NULL AND date_limite <= ? ORDER BY date_limite`).all(limite);
-    const items = stock.map((r) => {
-      const depasse = r.d < today;
-      return { key: `congel:${r.id}:${r.d}:${depasse ? 'depasse' : 'bientot'}`, depasse, txt: `${r.produit} (${frDate(r.d)})` };
-    });
-    if (items.length) {
-      const dep = items.filter((i) => i.depasse);
-      const bientot = items.filter((i) => !i.depasse);
-      const parts = [];
-      if (dep.length) parts.push(`Dépassé : ${dep.slice(0, 3).map((i) => i.txt).join(', ')}${dep.length > 3 ? '…' : ''}`);
-      if (bientot.length) parts.push(`Bientôt : ${bientot.slice(0, 3).map((i) => i.txt).join(', ')}${bientot.length > 3 ? '…' : ''}`);
+    const liste = (arr) => arr.slice(0, 3).map((r) => `${r.produit} (${frDate(r.d)})`).join(', ') + (arr.length > 3 ? '…' : '');
+    const dep = stock.filter((r) => r.d < today);
+    const bientot = stock.filter((r) => r.d >= today);
+    if (dep.length) lignes.push(`🧊 Fin de vie dépassée : ${liste(dep)}.`);
+    if (bientot.length) lignes.push(`🧊 Bientôt en fin de vie : ${liste(bientot)}.`);
+    if (!lignes.length && !ferme) lignes.push('Rien de particulier à signaler ce matin. Bon service !');
+    if (lignes.length) {
       out.push({
-        type: 'congel',
-        keys: items.map((i) => i.key),
-        title: dep.length
-          ? `🧊 ${dep.length} produit${dep.length > 1 ? 's' : ''} congelé${dep.length > 1 ? 's' : ''} en fin de vie dépassée`
-          : `🧊 ${bientot.length} produit${bientot.length > 1 ? 's' : ''} congelé${bientot.length > 1 ? 's' : ''} bientôt en fin de vie`,
-        body: parts.join(' · '),
-        url: '/checklist/releves-congelation.html',
-        tag: `congel-${today}`,
+        type: 'matin',
+        keys: [`matin:${today}`],
+        title: '☀️ Bonjour ! Le point de 9 h',
+        body: lignes.join('\n'),
+        url: dep.length || (bientot.length && !(cfg.enceintes.length && !ferme)) ? '/checklist/releves-congelation.html' : '/checklist/releves.html',
+        tag: `matin-${today}`,
       });
     }
   }

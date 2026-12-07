@@ -84,7 +84,7 @@
 
   function showActivate() {
     render('<span class="nb-ic">🔔</span><div class="nb-t"><b>Activer les notifications</b>'
-      + '<span>Relevé de températures oublié, produits congelés en fin de vie.</span></div>'
+      + '<span>Chaque matin à 9 h : relevés du jour et produits congelés à surveiller.</span></div>'
       + '<button type="button" class="nb-go">Activer</button>');
     const go = box.querySelector('.nb-go');
     go.addEventListener('click', async () => {
@@ -94,7 +94,7 @@
         if (perm !== 'granted') { box.hidden = true; return; }
         const { publicKey } = await fetch('/api/push/key').then((r) => r.json());
         const s = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(publicKey) });
-        await post('/api/push/subscribe', { subscription: s.toJSON(), label: isIOS ? 'iPhone' : 'Téléphone', types: ['temp', 'congel'] });
+        await post('/api/push/subscribe', { subscription: s.toJSON(), label: isIOS ? 'iPhone' : 'Téléphone', types: ['matin'] });
         footer(true);
         flash('✅', 'Notifications activées', 'Vous serez prévenu sur ce téléphone.');
       } catch (e) {

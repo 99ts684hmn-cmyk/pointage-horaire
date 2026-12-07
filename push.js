@@ -17,7 +17,7 @@ db.exec(`
     endpoint   TEXT PRIMARY KEY,
     keys       TEXT NOT NULL,
     label      TEXT,
-    types      TEXT NOT NULL DEFAULT '["temp","congel"]',
+    types      TEXT NOT NULL DEFAULT '["matin"]',
     created_at INTEGER NOT NULL,
     last_ok    INTEGER
   );
@@ -28,7 +28,10 @@ db.exec(`
   );
 `);
 
-const TYPES = ['temp', 'congel'];
+// matin : le point de 9 h (relevés du jour + congelés en fin de vie).
+// temp  : relevé de températures oublié à son heure limite (option).
+const TYPES = ['matin', 'temp'];
+const DEFAULT_TYPES = ['matin'];
 const CHECK_EVERY_MS = 5 * 60 * 1000;
 
 function vapid() {
@@ -46,9 +49,9 @@ function vapid() {
 }
 
 const parseTypes = (t) => {
-  try { const a = JSON.parse(t); return Array.isArray(a) ? a.filter((x) => TYPES.includes(x)) : TYPES; } catch { return TYPES; }
+  try { const a = JSON.parse(t); return Array.isArray(a) ? a.filter((x) => TYPES.includes(x)) : DEFAULT_TYPES; } catch { return DEFAULT_TYPES; }
 };
-const cleanTypes = (t) => (Array.isArray(t) ? TYPES.filter((x) => t.includes(x)) : TYPES);
+const cleanTypes = (t) => (Array.isArray(t) ? TYPES.filter((x) => t.includes(x)) : DEFAULT_TYPES);
 
 async function sendTo(row, payload) {
   const v = vapid();
@@ -120,7 +123,7 @@ router.post('/api/push/status', (req, res) => {
   const ep = req.body && req.body.endpoint;
   const row = typeof ep === 'string' ? db.prepare('SELECT label, types FROM push_subscriptions WHERE endpoint = ?').get(ep) : null;
   const devices = db.prepare('SELECT label FROM push_subscriptions ORDER BY created_at').all().map((r) => r.label || 'Appareil');
-  res.json({ subscribed: !!row, label: row ? row.label : null, types: row ? parseTypes(row.types) : TYPES, devices });
+  res.json({ subscribed: !!row, label: row ? row.label : null, types: row ? parseTypes(row.types) : DEFAULT_TYPES, devices });
 });
 
 router.post('/api/push/subscribe', (req, res) => {

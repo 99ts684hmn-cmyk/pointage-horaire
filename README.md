@@ -111,13 +111,16 @@ derrière un reverse-proxy avec HTTPS (nginx, Caddy…).
 
 ## Notifications sur téléphone
 
-Page `/notifications.html` (Cuisine → Relevés → 🔔 Notifications). Sur iPhone, l'appli doit
+Page `/notifications.html` (lien « Réglages des alertes » en bas de l'accueil). Sur iPhone, l'appli doit
 d'abord être ajoutée à l'écran d'accueil (Safari → Partager → « Sur l'écran d'accueil »),
 puis ouverte depuis son icône pour activer les notifications (iOS 16.4 ou plus).
 
-- Alertes : prise de températures non faite à son heure limite (réglable sur la page,
-  pas les jours de fermeture) ; produits congelés 7 jours avant leur fin de vie, puis une
-  fois la date dépassée (à partir de 9 h). Chaque alerte n'est envoyée qu'une fois.
+- Par défaut, une seule notification par jour à 9 h (« le point de 9 h ») : relevés de
+  températures du jour (sauf jours de fermeture) et produits congelés en fin de vie dépassée
+  ou dans les 7 jours ; « rien à signaler » sinon. Envoyée entre 9 h et 11 h seulement.
+- En option (Réglages des alertes) : alerte si une prise de températures n'est pas faite à
+  son heure limite. Chaque alerte n'est envoyée qu'une fois.
+- Activation par le bandeau en haut de l'accueil ; « Désactiver » en bas de l'accueil.
 - Le serveur vérifie toutes les 5 minutes (`push.js`, alertes calculées dans
   `checklist/releves.js` → `alertes()`).
 - Les clés d'envoi (VAPID) sont créées automatiquement et rangées dans la base :

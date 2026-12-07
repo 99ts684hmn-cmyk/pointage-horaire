@@ -110,6 +110,7 @@
     .notif-banner{width:100%;max-width:720px;display:flex;align-items:center;gap:12px;margin:0 0 18px;position:relative;
       background:#fff;border:1px solid var(--gold);border-radius:14px;padding:12px 40px 12px 14px;box-shadow:0 4px 14px rgba(31,33,32,.06)}
     .notif-banner[hidden]{display:none}
+    .notif-toggle{font:inherit;font-size:inherit;border:0;background:none;color:var(--gold-dark);cursor:pointer;padding:0;text-decoration:underline}
     .notif-banner .nb-ic{font-size:1.6rem;line-height:1}
     .notif-banner .nb-t{display:flex;flex-direction:column;flex:1;min-width:0;font-size:.95rem}
     .notif-banner .nb-t span{color:var(--muted);font-size:.82rem;line-height:1.35}
@@ -158,7 +159,7 @@
   <!-- Journée mondiale du jour (reste en bas) -->
   <section class="bday" id="jm" hidden></section>
 
-  <div class="foot"><a href="pointage.html">Administration</a> · <a href="notifications.html">🔔 Notifications</a> · Bœuf &amp; Cow</div>
+  <div class="foot"><a href="pointage.html">Administration</a> · <span id="notif-foot"><a href="notifications.html">🔔 Notifications</a></span> · Bœuf &amp; Cow</div>
 
   <script>
     // --- Anniversaires du personnel -------------------------------------
@@ -231,7 +232,7 @@
       }).catch(function () { /* silencieux : pas d'anniv affiché si erreur */ });
     })();
   </script>
-  <script src="/notif-banner.js?v=1"></script>
+  <script src="/notif-banner.js?v=2"></script>
   <script src="/tabbar.js?v=8"></script>
 </body>
 </html>

@@ -20,7 +20,7 @@
     b.type = 'button'; b.className = 'notif-toggle';
     b.textContent = active ? '🔕 Désactiver les notifications' : '🔔 Activer les notifications';
     b.addEventListener('click', async () => {
-      if (!active) { setMasque(false); showActivate(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+      if (!active) { setMasque(false); showActivate(); box.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
       b.disabled = true;
       try {
         const sub = await reg.pushManager.getSubscription();

@@ -7,8 +7,9 @@
 //
 // Barème : tâche cochée = 5 pts, check-list terminée = 10 pts,
 // prise de températures faite = 10 pts.
-// Série : jours d'affilée où toutes les check-lists ÉQUIPE du jour (salle et
-// cuisine, hors check-lists hebdo, managers et responsables) sont terminées.
+// Chaque équipe (salle, cuisine, managers) a ses propres points, son niveau et
+// sa série : jours d'affilée où toutes SES check-lists du jour (hors hebdo)
+// sont terminées.
 
 const express = require('express');
 const { db } = require('./db');
@@ -17,8 +18,14 @@ const router = express.Router();
 
 const PTS = { tache: 5, checklist: 10, releve: 10 };
 const PALIER = 250; // niveau n → n+1 : PALIER × n points de plus
-const EQUIPE = "('general','cuisine')"; // catégories qui comptent pour la série
-
+// Une progression (points, niveau, série) par équipe. Les relevés de
+// températures comptent pour la cuisine ; les check-lists des responsables
+// cuisine comptent avec les managers.
+const EQUIPES = [
+  { cle: 'salle', nom: 'Salle', cats: ['general'], releves: false },
+  { cle: 'cuisine', nom: 'Cuisine', cats: ['cuisine'], releves: true },
+  { cle: 'managers', nom: 'Managers', cats: ['manager', 'resp_cuisine'], releves: false },
+];
 const RESET_HOUR = 2; // comme les check-lists : la journée bascule à 2 h
 const todayParis = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(new Date());
 const hourParis = () => parseInt(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Paris', hour: '2-digit', hour12: false }).format(new Date()), 10);
@@ -27,15 +34,24 @@ function addDays(date, n) { const d = new Date(date + 'T12:00:00'); d.setDate(d.
 function dow(date) { const d = new Date(date + 'T12:00:00').getDay(); return d === 0 ? 7 : d; }
 function businessToday() { const t = todayParis(); return hourParis() < RESET_HOUR ? addDays(t, -1) : t; }
 
-const qTaches = db.prepare('SELECT COUNT(*) n FROM completions c JOIN sessions s ON s.id = c.session_id WHERE c.is_done = 1 AND s.date >= ?');
-const qChecklists = db.prepare("SELECT COUNT(*) n FROM sessions WHERE status = 'TERMINE' AND date >= ?");
+const inCats = (cats) => `(${cats.map((c) => `'${c.replace(/'/g, '')}'`).join(',')})`;
+const Q = {};
+for (const e of EQUIPES) {
+  const c = inCats(e.cats);
+  Q[e.cle] = {
+    taches: db.prepare(`SELECT COUNT(*) n FROM completions c JOIN sessions s ON s.id = c.session_id
+      JOIN templates t ON t.id = s.template_id WHERE t.category IN ${c} AND c.is_done = 1 AND s.date >= ?`),
+    checklists: db.prepare(`SELECT COUNT(*) n FROM sessions s JOIN templates t ON t.id = s.template_id
+      WHERE t.category IN ${c} AND s.status = 'TERMINE' AND s.date >= ?`),
+    // Par jour : check-lists quotidiennes de l'équipe (avec au moins une tâche) et terminées.
+    jours: db.prepare(`SELECT s.date d, COUNT(*) n, SUM(s.status = 'TERMINE') ok FROM sessions s
+      JOIN templates t ON t.id = s.template_id
+      WHERE t.category IN ${c} AND t.reset_mode NOT LIKE 'WEEKLY%' AND s.date >= ?
+        AND EXISTS (SELECT 1 FROM completions x WHERE x.session_id = s.id)
+      GROUP BY s.date`),
+  };
+}
 const hasReleves = () => !!db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'temp_releves'").get();
-// Par jour : check-lists équipe quotidiennes (avec au moins une tâche) et terminées.
-const qJours = db.prepare(`SELECT s.date d, COUNT(*) n, SUM(s.status = 'TERMINE') ok FROM sessions s
-  JOIN templates t ON t.id = s.template_id
-  WHERE t.category IN ${EQUIPE} AND t.reset_mode NOT LIKE 'WEEKLY%' AND s.date >= ?
-    AND EXISTS (SELECT 1 FROM completions c WHERE c.session_id = s.id)
-  GROUP BY s.date`);
 
 function setting(key, def) {
   try {
@@ -45,9 +61,9 @@ function setting(key, def) {
   } catch (e) { return def; }
 }
 
-function points(depuis) {
-  let n = qTaches.get(depuis).n * PTS.tache + qChecklists.get(depuis).n * PTS.checklist;
-  if (hasReleves()) n += db.prepare('SELECT COUNT(*) n FROM (SELECT DISTINCT date, prise FROM temp_releves WHERE date >= ?)').get(depuis).n * PTS.releve;
+function points(e, depuis) {
+  let n = Q[e.cle].taches.get(depuis).n * PTS.tache + Q[e.cle].checklists.get(depuis).n * PTS.checklist;
+  if (e.releves && hasReleves()) n += db.prepare('SELECT COUNT(*) n FROM (SELECT DISTINCT date, prise FROM temp_releves WHERE date >= ?)').get(depuis).n * PTS.releve;
   return n;
 }
 
@@ -59,8 +75,8 @@ function niveau(pts) {
 
 // En remontant depuis hier (plus aujourd'hui s'il est déjà bouclé). Les jours
 // de fermeture (réglage des relevés) sans check-list ne cassent pas la série.
-function serie(today, ferme) {
-  const jours = new Map(qJours.all(addDays(today, -400)).map((r) => [r.d, r]));
+function serie(e, today, ferme) {
+  const jours = new Map(Q[e.cle].jours.all(addDays(today, -400)).map((r) => [r.d, r]));
   const boucle = (d) => { const j = jours.get(d); return !!(j && j.n > 0 && j.ok === j.n); };
   let n = boucle(today) ? 1 : 0;
   let d = addDays(today, -1);
@@ -89,12 +105,12 @@ router.get('/api/jeu', (req, res) => {
       };
     }
   }
-  const total = points('0000-00-00');
+  const lundi = addDays(today, -(dow(today) - 1));
   res.json({
-    points: total,
-    ...niveau(total),
-    semaine: points(addDays(today, -(dow(today) - 1))),
-    serie: serie(today, ferme),
+    equipes: EQUIPES.map((e) => {
+      const total = points(e, '0000-00-00');
+      return { cle: e.cle, nom: e.nom, points: total, ...niveau(total), semaine: points(e, lundi), serie: serie(e, today, ferme) };
+    }),
     bareme: PTS,
     releves,
   });

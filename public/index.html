@@ -239,9 +239,9 @@
         if (!jeu) return;
         var B = jeu.bareme;
         var missions = [
-          ['general', 'Check-lists de la salle', '/checklist/'],
-          ['cuisine', 'Check-lists de la cuisine', '/checklist/cuisine.html'],
-          ['manager', 'Check-lists managers', '/checklist/index.html?tab=manager']
+          ['general', 'Salle · check-lists', '/checklist/'],
+          ['cuisine', 'Cuisine · check-lists', '/checklist/cuisine.html'],
+          ['manager', 'Managers · check-lists', '/checklist/index.html?tab=manager']
         ].map(function (x) {
           var l = de(x[0]); if (!l.length) return null;
           var ok = okN(l);
@@ -250,19 +250,23 @@
         }).filter(Boolean);
         if (jeu.releves && !jeu.releves.ferme) {
           var r = jeu.releves; var fini = r.faites >= r.attendues;
-          missions.push({ fini: fini, href: '/checklist/releves-temperatures.html', t: 'Relevé des températures' + (fini ? '' : ' (' + r.faites + '/' + r.attendues + ')'), pts: B.releve * r.attendues });
+          missions.push({ fini: fini, href: '/checklist/releves-temperatures.html', t: 'Cuisine · températures' + (fini ? '' : ' (' + r.faites + '/' + r.attendues + ')'), pts: B.releve * r.attendues });
         }
         missions.sort(function (a, b) { return a.fini - b.fini; });
         var total = missions.reduce(function (n, m) { return n + m.pts; }, 0);
         var reste = missions.filter(function (m) { return !m.fini; }).length;
-        var pct = Math.max(4, Math.round((jeu.points - jeu.de) / (jeu.a - jeu.de) * 100));
+        var EQ = { general: 'Salle', cuisine: 'Cuisine', manager: 'Managers' };
         var box = document.getElementById('jeu');
-        box.innerHTML = '<div class="jeu-top"><div class="jeu-lvl"><b>Niveau ' + jeu.niveau + ' · ' + jeu.semaine + ' pts cette semaine</b>'
-          + '<div class="jeu-bar"><i style="width:' + pct + '%"></i><span>' + (jeu.points - jeu.de) + ' / ' + (jeu.a - jeu.de) + ' pts</span></div></div>'
-          + '<span class="jeu-serie' + (jeu.serie ? ' on' : '') + '" title="Jours d’affilée avec toutes les check-lists salle et cuisine terminées">' + L('flame') + jeu.serie + '</span></div>'
+        box.innerHTML = '<div class="equipes">' + (jeu.equipes || []).map(function (e) {
+            var pct = Math.max(6, Math.round((e.points - e.de) / (e.a - e.de) * 100));
+            return '<div class="eq eq-' + e.cle + '"><div class="eq-h"><b>' + esc(e.nom) + '</b></div>'
+              + '<div class="eq-lvl"><span>Niv. ' + e.niveau + '</span><span class="eq-serie' + (e.serie ? ' on' : '') + '" title="Jours d’affilée avec toutes les check-lists ' + esc(e.nom.toLowerCase()) + ' terminées">' + L('flame') + e.serie + '</span></div>'
+              + '<div class="jeu-bar"><i style="width:' + pct + '%"></i></div>'
+              + '<div class="eq-pts">' + e.semaine + ' pts cette semaine</div></div>';
+          }).join('') + '</div>'
           + (missions.length ? '<div class="missions"><div class="mh">' + L('target') + '<b>Missions du jour</b><span class="xp">+' + total + ' pts</span></div>'
             + missions.map(function (m) { return '<a class="m' + (m.fini ? ' ok' : '') + '" href="' + m.href + '"><span class="o">' + (m.fini ? L('check') : '') + '</span><span class="t">' + esc(m.t) + '</span><span class="p">+' + m.pts + '</span></a>'; }).join('')
-            + '<div class="mf">' + (reste ? 'Encore ' + reste + ' mission' + (reste > 1 ? 's' : '') + ' pour garder la série' : 'Toutes les missions sont faites, bravo l’équipe !') + '</div></div>' : '');
+            + '<div class="mf">' + (reste ? 'Encore ' + reste + ' mission' + (reste > 1 ? 's' : '') + ' à faire aujourd’hui' : 'Toutes les missions sont faites, bravo l’équipe !') + '</div></div>' : '');
         box.hidden = false;
       });
     })();

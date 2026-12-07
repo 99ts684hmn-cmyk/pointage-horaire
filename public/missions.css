@@ -179,3 +179,19 @@ svg.lu.emo { margin: 0 .08em; }
 
 /* Rubik : titres en demi-gras (le très gras de l'ancien style était trop lourd) */
 .shead h1, .clcard h2, .modal h2, .top h1 { font-weight: 600 !important; letter-spacing: -.01em; }
+
+/* Une progression par équipe (salle, cuisine, managers) */
+.equipes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 0 0 14px; }
+.eq { --c: var(--sky); --cd: #1C8FDB; background: var(--surface); border: 2px solid var(--border); border-radius: 18px; box-shadow: 0 3px 0 var(--border); padding: 10px 10px 9px; min-width: 0; }
+.eq-cuisine { --c: var(--coral); --cd: #E04668; }
+.eq-managers { --c: var(--red); --cd: var(--red-dark); }
+.eq-h { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+.eq-h b { font-family: var(--title); font-weight: 600; font-size: .95rem; color: var(--cd); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.eq-serie { display: inline-flex; align-items: center; gap: 2px; font-family: var(--title); font-weight: 700; font-size: .95rem; color: var(--dim); }
+.eq-serie.on { color: var(--tangerine); }
+.eq-serie svg { width: 17px; height: 17px; }
+.eq-lvl { white-space: nowrap; font-size: .85rem !important; display: flex; align-items: center; justify-content: space-between; gap: 4px; font-size: .8rem; font-weight: 800; color: var(--dark); margin: 4px 0 6px; }
+.eq .jeu-bar { height: 10px; background: var(--surface-2); }
+.eq .jeu-bar i { min-width: 10px; background: var(--c); }
+.eq-pts { font-size: .7rem; color: var(--muted); font-weight: 700; margin-top: 5px; line-height: 1.2; }
+.planning thead th.pl-name { background: var(--dark); }

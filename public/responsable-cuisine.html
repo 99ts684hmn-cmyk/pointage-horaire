@@ -6,15 +6,12 @@
   <title>Bœuf &amp; Cow — Responsables Cuisine</title>
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=9">
   <link rel="apple-touch-icon" href="apple-touch-icon.png?v=9">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root{
-      --bg:#f4f0e8;
-      --gold:#c59d5f; --gold-dark:#8a6b32; --primary:#bf272d;
-      --dark:#1f2120; --muted:#5a5550;
-      --card:#fff; --card-border:#e8e2d9;
+      --bg:#F6F5FB;
+      --gold:#5B47E0; --gold-dark:#4532C4; --primary:#5B47E0;
+      --dark:#1E1A3A; --muted:#77728F;
+      --card:#fff; --card-border:#E6E3F2;
     }
     *{box-sizing:border-box;margin:0;padding:0}
     [hidden]{display:none !important}
@@ -27,7 +24,7 @@
     }
     .top{width:100%;max-width:720px;display:flex;align-items:center;gap:14px;margin:4px 0 22px}
     .top a.back{color:var(--gold-dark);text-decoration:none;font-weight:700;font-size:.95rem}
-    .top h1{font-size:1.1rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--dark)}
+    .top h1{font-size:1.1rem;font-weight:700;letter-spacing:0;text-transform:none;color:var(--dark)}
     .grid{width:100%; max-width:720px; display:grid; grid-template-columns:repeat(2,1fr); gap:16px;}
     @media (max-width:560px){ .grid{grid-template-columns:1fr} }
     .tile{
@@ -43,13 +40,15 @@
     .tile .ttl{font-size:1.12rem;font-weight:700}
     .tile .sub{font-size:.85rem;color:var(--muted);line-height:1.35}
     .tile .accent{position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--gold)}
-    .badge{align-self:flex-start;font-size:.7rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;padding:3px 9px;border-radius:999px;background:rgba(197,157,95,.14);color:var(--gold-dark);border:1px solid rgba(197,157,95,.5)}
+    .badge{align-self:flex-start;font-size:.7rem;font-weight:600;text-transform:none;letter-spacing:0;padding:3px 9px;border-radius:999px;background:rgba(91,71,224,.14);color:var(--gold-dark);border:1px solid rgba(91,71,224,.5)}
     .gate{width:100%;max-width:360px;background:var(--card);border:2px solid var(--card-border);border-radius:18px;padding:26px 22px;margin-top:40px}
     .gate h2{font-size:1.05rem;font-weight:700;margin-bottom:14px;color:var(--dark)}
-    .gate input{width:100%;border:1.5px solid var(--card-border);border-radius:11px;padding:12px 14px;font-size:.95rem;background:#faf7f1;color:var(--dark);font-family:inherit}
-    .gate button{width:100%;margin-top:12px;border:0;border-radius:11px;padding:12px;font-weight:700;font-size:.95rem;background:var(--gold);color:#1f2120;cursor:pointer;font-family:inherit}
+    .gate input{width:100%;border:1.5px solid var(--card-border);border-radius:11px;padding:12px 14px;font-size:.95rem;background:#F1EFFA;color:var(--dark);font-family:inherit}
+    .gate button{width:100%;margin-top:12px;border:0;border-radius:11px;padding:12px;font-weight:700;font-size:.95rem;background:var(--gold);color:#1E1A3A;cursor:pointer;font-family:inherit}
     .gate .err{color:var(--primary);font-size:.85rem;margin-top:10px;min-height:1em}
   </style>
+  <link rel="stylesheet" href="/missions.css?v=1">
+  <script src="/icones.js?v=1" defer></script>
 </head>
 <body>
   <div class="top">

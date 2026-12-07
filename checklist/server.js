@@ -14,6 +14,8 @@ app.use(express.static(path.join(__dirname, 'public')));
 
 // Relevés HACCP (températures, cellule de refroidissement, congélation).
 app.use(require('./releves'));
+// Design Missions : points, niveau et série (calculés, aucune table en plus).
+app.use(require('./jeu'));
 
 // --- Helpers dates --------------------------------------------------------
 const DAY_NAMES = { 1: 'Lundi', 2: 'Mardi', 3: 'Mercredi', 4: 'Jeudi', 5: 'Vendredi', 6: 'Samedi', 7: 'Dimanche' };

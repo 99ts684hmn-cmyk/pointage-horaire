@@ -6,15 +6,12 @@
   <title>Bœuf &amp; Cow — Charlène (Responsable en Chef)</title>
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=9">
   <link rel="apple-touch-icon" href="apple-touch-icon.png?v=9">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root{
-      --bg:#f4f0e8;
-      --gold:#c59d5f; --gold-dark:#8a6b32; --primary:#bf272d;
-      --dark:#1f2120; --muted:#5a5550;
-      --card:#fff; --card-border:#e8e2d9;
+      --bg:#F6F5FB;
+      --gold:#5B47E0; --gold-dark:#4532C4; --primary:#5B47E0;
+      --dark:#1E1A3A; --muted:#77728F;
+      --card:#fff; --card-border:#E6E3F2;
     }
     *{box-sizing:border-box;margin:0;padding:0}
     body{
@@ -26,7 +23,7 @@
     }
     .top{width:100%;max-width:720px;display:flex;align-items:center;gap:14px;margin:4px 0 22px}
     .top a.back{color:var(--gold-dark);text-decoration:none;font-weight:700;font-size:.95rem}
-    .top h1{font-size:1.1rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--dark)}
+    .top h1{font-size:1.1rem;font-weight:700;letter-spacing:0;text-transform:none;color:var(--dark)}
     .grid{width:100%; max-width:720px; display:grid; grid-template-columns:repeat(2,1fr); gap:16px;}
     @media (max-width:560px){ .grid{grid-template-columns:1fr} }
     .tile{
@@ -43,9 +40,11 @@
     .tile .sub{font-size:.85rem;color:var(--muted);line-height:1.35}
     .tile .accent{position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--primary)}
     .tile.gold .accent{background:var(--gold)}
-    .badge{display:inline-flex;align-items:center;gap:5px;font-size:.72rem;font-weight:700;letter-spacing:.06em;
-      text-transform:uppercase;color:var(--gold-dark);background:#f6efe2;border-radius:999px;padding:3px 9px;width:max-content}
+    .badge{display:inline-flex;align-items:center;gap:5px;font-size:.72rem;font-weight:700;letter-spacing:0;
+      text-transform:none;color:var(--gold-dark);background:#F1EFFA;border-radius:999px;padding:3px 9px;width:max-content}
   </style>
+  <link rel="stylesheet" href="/missions.css?v=1">
+  <script src="/icones.js?v=1" defer></script>
 </head>
 <body>
   <div class="top">

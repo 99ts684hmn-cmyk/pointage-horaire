@@ -50,7 +50,7 @@
   <div class="wrap">
     <a class="back" href="/">← Accueil</a>
     <h1>🔔 Notifications</h1>
-    <p class="sub">Chaque matin à 9 h, une notification sur ce téléphone : relevés de températures du jour et produits congelés à surveiller.</p>
+    <p class="sub">Un rappel sur ce téléphone à 9 h et à 17 h pour penser aux check-lists (pas les jours de fermeture).</p>
 
     <!-- 1. Appli pas encore sur l'écran d'accueil (iPhone) -->
     <section class="card" id="c-install" hidden>
@@ -92,7 +92,9 @@
       <div class="state"><span class="ic">✅</span><span>Notifications activées sur ce téléphone<br><small class="muted" id="on-label"></small></span></div>
       <h2 style="margin-top:14px">Je veux être prévenu pour :</h2>
       <label class="chk"><input type="checkbox" id="t-matin"><span>Le point de 9 h
-        <small>Relevés de températures du jour (sauf jours de fermeture) et produits congelés en fin de vie dépassée ou dans les 7 jours.</small></span></label>
+        <small>« Prends le téléphone en salle et ouvre tes check-lists. Bonne journée et bon courage ! »</small></span></label>
+      <label class="chk"><input type="checkbox" id="t-soir"><span>Le point de 17 h
+        <small>« Prends le téléphone et sers-toi des check-lists. »</small></span></label>
       <label class="chk"><input type="checkbox" id="t-temp"><span>Relevé de températures oublié
         <small>En plus : une alerte si une prise n'est pas faite à son heure limite.</small></span></label>
       <button class="btn-light" id="b-test">Envoyer une notification d'essai</button>
@@ -145,6 +147,7 @@
         $('on-label').textContent = st.label || '';
         $('t-temp').checked = st.types.includes('temp');
         $('t-matin').checked = st.types.includes('matin');
+        $('t-soir').checked = st.types.includes('soir');
         return;
       }
       if (Notification.permission === 'denied') { show('c-denied'); return; }
@@ -153,7 +156,7 @@
       if (!$('label').value) $('label').value = isIOS ? 'iPhone' : 'Téléphone';
     }
 
-    const types = () => ['matin', 'temp'].filter((t) => $('t-' + t).checked);
+    const types = () => ['matin', 'soir', 'temp'].filter((t) => $('t-' + t).checked);
 
     $('b-on').addEventListener('click', async () => {
       msg('m-off', '');
@@ -163,7 +166,7 @@
         if (perm !== 'granted') { await refresh(); if (perm !== 'denied') msg('m-off', 'Autorisation non donnée.'); return; }
         const { publicKey } = await fetch('/api/push/key').then((r) => r.json());
         const s = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(publicKey) });
-        await post('/api/push/subscribe', { subscription: s.toJSON(), label: $('label').value, types: ['matin'] });
+        await post('/api/push/subscribe', { subscription: s.toJSON(), label: $('label').value, types: ['matin', 'soir'] });
         await refresh();
         msg('m-on', 'C\'est activé. Essayez « Envoyer une notification d\'essai ».', true);
       } catch (e) {
@@ -180,6 +183,7 @@
     }
     $('t-temp').addEventListener('change', saveTypes);
     $('t-matin').addEventListener('change', saveTypes);
+    $('t-soir').addEventListener('change', saveTypes);
 
     $('b-test').addEventListener('click', async () => {
       $('b-test').disabled = true; msg('m-on', '');

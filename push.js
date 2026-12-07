@@ -17,7 +17,7 @@ db.exec(`
     endpoint   TEXT PRIMARY KEY,
     keys       TEXT NOT NULL,
     label      TEXT,
-    types      TEXT NOT NULL DEFAULT '["matin"]',
+    types      TEXT NOT NULL DEFAULT '["matin","soir"]',
     created_at INTEGER NOT NULL,
     last_ok    INTEGER
   );
@@ -28,10 +28,10 @@ db.exec(`
   );
 `);
 
-// matin : le point de 9 h (relevés du jour + congelés en fin de vie).
-// temp  : relevé de températures oublié à son heure limite (option).
-const TYPES = ['matin', 'temp'];
-const DEFAULT_TYPES = ['matin'];
+// matin / soir : rappels de 9 h et 17 h (check-lists).
+// temp : relevé de températures oublié à son heure limite (option).
+const TYPES = ['matin', 'soir', 'temp'];
+const DEFAULT_TYPES = ['matin', 'soir'];
 const CHECK_EVERY_MS = 5 * 60 * 1000;
 
 function vapid() {

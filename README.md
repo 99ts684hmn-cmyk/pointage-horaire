@@ -115,9 +115,9 @@ Page `/notifications.html` (lien « Réglages des alertes » en bas de l'accueil
 d'abord être ajoutée à l'écran d'accueil (Safari → Partager → « Sur l'écran d'accueil »),
 puis ouverte depuis son icône pour activer les notifications (iOS 16.4 ou plus).
 
-- Par défaut, une seule notification par jour à 9 h (« le point de 9 h ») : relevés de
-  températures du jour (sauf jours de fermeture) et produits congelés en fin de vie dépassée
-  ou dans les 7 jours ; « rien à signaler » sinon. Envoyée entre 9 h et 11 h seulement.
+- Par défaut, deux rappels par jour (sauf jours de fermeture des relevés) : 9 h « Prends le
+  téléphone en salle et ouvre tes check-lists. Bonne journée et bon courage ! » et 17 h
+  « Prends le téléphone et sers-toi des check-lists. » (textes dans checklist/releves.js → RAPPELS).
 - En option (Réglages des alertes) : alerte si une prise de températures n'est pas faite à
   son heure limite. Chaque alerte n'est envoyée qu'une fois.
 - Activation par le bandeau en haut de l'accueil ; « Désactiver » en bas de l'accueil.

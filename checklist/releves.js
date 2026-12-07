@@ -482,16 +482,12 @@ router.get('/api/releves/resume', (req, res) => {
 //  Alertes à envoyer en notification (lues toutes les 5 minutes par push.js)
 // =============================================================================
 // Chaque alerte porte des « clés » : une clé déjà notifiée ne l'est plus jamais.
-const frDate = (iso) => iso.slice(8, 10) + '/' + iso.slice(5, 7);
-function addDays(iso, n) {
-  const d = new Date(iso + 'T12:00:00Z');
-  d.setUTCDate(d.getUTCDate() + n);
-  return d.toISOString().slice(0, 10);
-}
-const CONGEL_PREAVIS_JOURS = 7;
-const MATIN_HEURE = '09:00';
-const heureFr = (hm) => hm.replace(/^0/, '').replace(':00', ' h').replace(':', ' h ');
-const MATIN_FIN = '11:00';
+const RAPPELS = [
+  { type: 'matin', heure: '09:00', fin: '11:00', title: '☀️ Le point de 9 h',
+    body: 'Prends le téléphone en salle et ouvre tes check-lists. Bonne journée et bon courage !' },
+  { type: 'soir', heure: '17:00', fin: '19:00', title: '🌆 Le point de 17 h',
+    body: 'Prends le téléphone et sers-toi des check-lists.' },
+];
 
 function alertes() {
   const today = todayParis();
@@ -520,34 +516,13 @@ function alertes() {
     }
   }
 
-  // Notification du matin (9 h) : relevés du jour à faire + produits congelés
-  // en fin de vie (dépassée, ou dans les 7 jours). Une fois par jour, et seulement
-  // entre 9 h et 11 h (pas de « bonjour » tardif après un redémarrage du serveur).
-  // Les jours de fermeture, rien n'est envoyé s'il n'y a rien à signaler.
-  if (hm >= MATIN_HEURE && hm < MATIN_FIN) {
-    const lignes = [];
-    const ferme = cfg.joursFermeture.includes(getDayOfWeek(today));
-    if (cfg.enceintes.length && !ferme) {
-      lignes.push(`🌡️ Relevés du jour : ${cfg.prises.map((p) => `${p.label} (avant ${heureFr(p.heure)})`).join(', ')}.`);
-    }
-    const limite = addDays(today, CONGEL_PREAVIS_JOURS);
-    const stock = db.prepare(`SELECT produit, date_limite AS d FROM congel_releves
-      WHERE date_sortie IS NULL AND date_limite IS NOT NULL AND date_limite <= ? ORDER BY date_limite`).all(limite);
-    const liste = (arr) => arr.slice(0, 3).map((r) => `${r.produit} (${frDate(r.d)})`).join(', ') + (arr.length > 3 ? '…' : '');
-    const dep = stock.filter((r) => r.d < today);
-    const bientot = stock.filter((r) => r.d >= today);
-    if (dep.length) lignes.push(`🧊 Fin de vie dépassée : ${liste(dep)}.`);
-    if (bientot.length) lignes.push(`🧊 Bientôt en fin de vie : ${liste(bientot)}.`);
-    if (!lignes.length && !ferme) lignes.push('Rien de particulier à signaler ce matin. Bon service !');
-    if (lignes.length) {
-      out.push({
-        type: 'matin',
-        keys: [`matin:${today}`],
-        title: '☀️ Bonjour ! Le point de 9 h',
-        body: lignes.join('\n'),
-        url: dep.length || (bientot.length && !(cfg.enceintes.length && !ferme)) ? '/checklist/releves-congelation.html' : '/checklist/releves.html',
-        tag: `matin-${today}`,
-      });
+  // Rappels fixes du jour (textes voulus par le patron), sauf jours de fermeture.
+  // Envoyés une fois par jour, dans les 2 h qui suivent l'heure prévue
+  // (pas de rappel tardif après un redémarrage du serveur).
+  if (!cfg.joursFermeture.includes(getDayOfWeek(today))) {
+    for (const r of RAPPELS) {
+      if (hm < r.heure || hm >= r.fin) continue;
+      out.push({ type: r.type, keys: [`${r.type}:${today}`], title: r.title, body: r.body, url: '/checklist/', tag: `${r.type}-${today}` });
     }
   }
   return out;

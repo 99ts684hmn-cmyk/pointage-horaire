@@ -30,12 +30,12 @@
     button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:13px 16px;cursor:pointer;width:100%;margin-top:10px}
     .btn-main{background:var(--gold);color:var(--on-accent,#fff)}
     .btn-light{background:var(--surface-2,#f1ece3);color:var(--dark)}
-    .btn-red{background:transparent;color:var(--primary);border:1px solid #ecc9ca}
+    .nt-off{background:transparent;color:var(--danger,#bf272d);border:2px solid var(--border)}
     button:disabled{opacity:.55}
-    label.chk{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--border)}
-    label.chk:first-of-type{border-top:0}
-    label.chk input{width:22px;height:22px;flex:0 0 auto;margin-top:1px;accent-color:var(--gold-dark)}
-    label.chk small{display:block;color:var(--muted);font-weight:400}
+    label.nt-opt{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--border)}
+    label.nt-opt:first-of-type{border-top:0}
+    label.nt-opt input{width:22px;height:22px;flex:0 0 auto;margin-top:1px;accent-color:var(--gold-dark)}
+    label.nt-opt small{display:block;color:var(--muted);font-weight:400}
     input[type=text],input[type=time]{font:inherit;font-size:1rem;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:#fff;color:var(--dark)}
     input[type=text]{width:100%}
     .row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--border)}
@@ -93,16 +93,16 @@
     <section class="card" id="c-on" hidden>
       <div class="state"><span class="ic">✅</span><span>Notifications activées sur ce téléphone<br><small class="muted" id="on-label"></small></span></div>
       <h2 style="margin-top:14px">Je veux être prévenu pour :</h2>
-      <label class="chk"><input type="checkbox" id="t-matin"><span>Le point de 9 h
+      <label class="nt-opt"><input type="checkbox" id="t-matin"><span>Le point de 9 h
         <small>« Prends le téléphone en salle et ouvre tes check-lists. Bonne journée et bon courage ! »</small></span></label>
-      <label class="chk"><input type="checkbox" id="t-soir"><span>Le point de 17 h
+      <label class="nt-opt"><input type="checkbox" id="t-soir"><span>Le point de 17 h
         <small>« Prends le téléphone et sers-toi des check-lists. »</small></span></label>
-      <label class="chk"><input type="checkbox" id="t-service"><span>Le point de 18 h 55
+      <label class="nt-opt"><input type="checkbox" id="t-service"><span>Le point de 18 h 55
         <small>« Bon service l'équipe ♥️ »</small></span></label>
-      <label class="chk"><input type="checkbox" id="t-temp"><span>Relevé de températures oublié
+      <label class="nt-opt"><input type="checkbox" id="t-temp"><span>Relevé de températures oublié
         <small>En plus : une alerte si une prise n'est pas faite à son heure limite.</small></span></label>
       <button class="btn-light" id="b-test">Envoyer une notification d'essai</button>
-      <button class="btn-red" id="b-off">Désactiver sur ce téléphone</button>
+      <button class="nt-off" id="b-off">Désactiver sur ce téléphone</button>
       <div class="msg" id="m-on"></div>
     </section>
 

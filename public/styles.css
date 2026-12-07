@@ -3,23 +3,23 @@
      rende les champs et textes illisibles (sombre sur sombre). */
   color-scheme: light;
   /* Identité visuelle Boeuf & Cow (extraite du site) :
-     rouge #bf272d, or #c59d5f, anthracite #1f2120/#0e110d, crème #fff8f0. */
-  --bg: #f4f0e8;
-  --bg-soft: #efe9dd;
+     rouge #5B47E0, or #5B47E0, anthracite #1E1A3A/#1E1A3A, crème #FFFFFF. */
+  --bg: #F6F5FB;
+  --bg-soft: #F1EFFA;
   --card: #ffffff;
-  --text: #1f2120;
-  --muted: #5a5550;
-  --border: #e8e2d9;
-  --primary: #bf272d;
-  --primary-dark: #9e1f24;
-  --gold: #c59d5f;
-  --gold-dark: #a9853f;
-  --cream: #fff8f0;
+  --text: #1E1A3A;
+  --muted: #77728F;
+  --border: #E6E3F2;
+  --primary: #5B47E0;
+  --primary-dark: #4532C4;
+  --gold: #5B47E0;
+  --gold-dark: #4532C4;
+  --cream: #FFFFFF;
   --green: #2f7d4f;
   --green-dark: #246340;
-  --orange: #c0392b;
-  --red: #c0392b;
-  --shadow: 0 8px 22px rgba(31, 33, 32, 0.10);
+  --orange: #E04668;
+  --red: #E04668;
+  --shadow: 0 8px 22px rgba(30,26,58, 0.10);
   --radius: 16px;
 }
 
@@ -42,13 +42,13 @@ body {
 }
 .topbar .brand { display: flex; align-items: center; gap: 12px; }
 .topbar .brand-name {
-  font-weight: 800; font-size: 1.3rem; letter-spacing: 1px; text-transform: uppercase;
+  font-weight: 800; font-size: 1.3rem; letter-spacing:0; text-transform:none;
   color: var(--text); line-height: 1;
 }
 .topbar .brand-name .amp { color: var(--gold); font-weight: 700; }
 .topbar .brand-tag {
-  color: var(--gold-dark); font-weight: 600; font-size: .8rem; text-transform: uppercase;
-  letter-spacing: .08em; padding-left: 12px; border-left: 1px solid rgba(31,33,32,.2);
+  color: var(--gold-dark); font-weight: 600; font-size: .8rem; text-transform:none;
+  letter-spacing:0; padding-left: 12px; border-left: 1px solid rgba(30,26,58,.2);
 }
 .topbar a { color: var(--muted); text-decoration: none; font-size: .9rem; }
 .topbar a:hover { color: var(--gold-dark); }
@@ -56,11 +56,11 @@ body {
 .topbar .brand-col { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
 .topbar a.cuisine-btn {
   display: inline-flex; align-items: center; gap: 6px;
-  background: var(--gold); color: #1f2120; opacity: 1;
+  background: var(--gold); color: #1E1A3A; opacity: 1;
   padding: 5px 14px; border-radius: 999px; font-size: .82rem; font-weight: 700;
-  text-transform: uppercase; letter-spacing: .04em;
+  text-transform:none; letter-spacing:0;
 }
-.topbar a.cuisine-btn:hover { color: #1f2120; filter: brightness(1.08); }
+.topbar a.cuisine-btn:hover { color: #1E1A3A; filter: brightness(1.08); }
 .topbar a.checklist-btn { background: var(--primary); color: var(--cream); }
 .topbar a.checklist-btn:hover { color: var(--cream); filter: brightness(1.08); }
 
@@ -94,7 +94,7 @@ body {
 .emp-card:active { transform: translateY(0); }
 .emp-card .avatar {
   width: 34px; height: 34px; border-radius: 50%;
-  background: #f6efe2; color: var(--gold-dark);
+  background: #F1EFFA; color: var(--gold-dark);
   display: flex; align-items: center; justify-content: center;
   font-weight: 700; font-size: .85rem; margin-bottom: 8px;
 }
@@ -134,7 +134,7 @@ body {
 .grp-row { display: flex; align-items: center; gap: 10px; padding: 9px 4px; border-bottom: 1px solid var(--border); font-size: 1rem; cursor: pointer; }
 .grp-row:last-child { border-bottom: none; }
 .grp-row input { width: auto; transform: scale(1.25); }
-.grp-row.grp-all { position: sticky; top: 0; background: #faf3e8; border-bottom: 2px solid var(--border); }
+.grp-row.grp-all { position: sticky; top: 0; background: #F1EFFA; border-bottom: 2px solid var(--border); }
 
 /* Sélecteurs de l'heure de départ (écran de pointage) */
 .dep-pickers { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -152,10 +152,10 @@ body {
 }
 .svc-tab:hover { border-color: var(--gold); }
 .svc-tab:active { transform: translateY(1px); }
-.svc-tab.active { background: var(--gold, #bf272d); border-color: transparent; color: #fff; }
+.svc-tab.active { background: var(--gold, #5B47E0); border-color: transparent; color: #fff; }
 .svc-count {
   display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px;
-  padding: 0 6px; border-radius: 11px; background: rgba(31,33,32,.08); font-size: .85rem;
+  padding: 0 6px; border-radius: 11px; background: rgba(30,26,58,.08); font-size: .85rem;
 }
 .svc-tab.active .svc-count { background: rgba(255,255,255,.25); }
 
@@ -210,7 +210,7 @@ body {
 .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
 table { width: 100%; border-collapse: collapse; }
 th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); font-size: .92rem; }
-th { color: var(--muted); font-weight: 600; font-size: .8rem; text-transform: uppercase; letter-spacing: .03em; }
+th { color: var(--muted); font-weight: 600; font-size: .8rem; text-transform:none; letter-spacing:0; }
 td.num { font-variant-numeric: tabular-nums; }
 .tag { font-size: .75rem; padding: 3px 8px; border-radius: 999px; font-weight: 600; }
 .tag.active { background: #f0fdf4; color: var(--green-dark); }
@@ -227,16 +227,16 @@ td.num { font-variant-numeric: tabular-nums; }
 /* Colonnes des jours toutes identiques ; nom et Total à part. */
 .planning .pl-day-head { width: 82px; }
 .planning thead th:last-child { width: 48px; }
-.planning thead th { background: #1f2120; color: var(--cream); font-weight: 600; text-transform: none; letter-spacing: 0; }
+.planning thead th { background: #1E1A3A; color: var(--cream); font-weight: 600; text-transform: none; letter-spacing: 0; }
 .planning .pl-name {
-  width: 80px; text-align: left; font-weight: 600; background: #faf3e8;
+  width: 80px; text-align: left; font-weight: 600; background: #F1EFFA;
   /* Colonne des noms figée : reste visible quand on fait défiler les jours (mobile). */
   position: sticky; left: 0; z-index: 2;
   box-shadow: 1px 0 0 var(--border); /* séparateur droit toujours visible pendant le défilement */
 }
 .planning thead th.pl-name { z-index: 3; } /* coin haut-gauche au-dessus des autres */
 /* Rangées salariés : séparateurs horizontaux noirs sur toute la largeur (jusqu'à Total). */
-.planning tbody tr.pl-emp-row > td { border-top-color: #1f2120; border-bottom-color: #1f2120; }
+.planning tbody tr.pl-emp-row > td { border-top-color: #1E1A3A; border-bottom-color: #1E1A3A; }
 .pl-name-inner { display: flex; align-items: center; justify-content: space-between; gap: 5px; }
 .pl-name-txt { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pl-demi-count {
@@ -245,26 +245,26 @@ td.num { font-variant-numeric: tabular-nums; }
   background: #cfcfcf; color: #333; border-radius: 10px; font-size: .72rem; font-weight: 700;
 }
 .planning .pl-cell { font-variant-numeric: tabular-nums; line-height: 1.5; }
-.planning .pl-empty { color: #cdc8c0; }
+.planning .pl-empty { color: #A9A4C2; }
 .planning .pl-total { text-align: right; font-weight: 700; }
 /* Colonne « Infos » : note libre par salarié et par semaine, éditable au clic. */
 .planning .pl-info-head { text-align: left; }
 .planning td.pl-info { width: 160px; text-align: left; white-space: normal; word-break: break-word;
   font-weight: 400; font-size: .78rem; line-height: 1.25; cursor: pointer; color: var(--dark); }
-.planning td.pl-info:hover { background: #fff7ec; }
-.planning td.pl-info .pl-empty { color: #cdc8c0; }
+.planning td.pl-info:hover { background: #F1EFFA; }
+.planning td.pl-info .pl-empty { color: #A9A4C2; }
 /* Grande case « Notes » de la semaine (sur la largeur des 7 jours), éditable. */
-.planning .pl-notes-row .pl-name { background: #fff7ec; vertical-align: top; }
+.planning .pl-notes-row .pl-name { background: #F1EFFA; vertical-align: top; }
 .planning td.pl-notes-cell { text-align: left; white-space: pre-wrap; word-break: break-word;
   font-weight: 400; font-size: .82rem; line-height: 1.35; padding: 8px 10px; min-height: 46px;
   cursor: pointer; color: var(--dark); vertical-align: top; }
-.planning td.pl-notes-cell:hover { background: #fff7ec; }
-.planning td.pl-notes-cell .pl-empty { color: #cdc8c0; }
-.planning .pl-tot-row td { background: #f0eadf; font-weight: 700; }
+.planning td.pl-notes-cell:hover { background: #F1EFFA; }
+.planning td.pl-notes-cell .pl-empty { color: #A9A4C2; }
+.planning .pl-tot-row td { background: #F1EFFA; font-weight: 700; }
 .planning .pl-svc-row td { background: #eef4ff; font-weight: 700; color: #1e3a8a; }
 .planning .pl-svc-row .pl-name { background: #eef4ff; }
 /* Zébrures : une ligne sur deux légèrement grisée (meilleure lisibilité). */
-.planning tbody tr.pl-emp-row:nth-of-type(even) { background: #f3f1ec; }
+.planning tbody tr.pl-emp-row:nth-of-type(even) { background: #F1EFFA; }
 .planning .pl-rest { background: #d7d7d4; }
 .planning .pl-rest:hover { background: #cdcdc9; }
 /* Statuts CP / AM / École / Absent : couleur sur toute la case (comme Repos). */
@@ -272,7 +272,7 @@ td.num { font-variant-numeric: tabular-nums; }
 .planning .pl-statusfill.st-am { background: #fee2e2; color: #b91c1c; }
 .planning .pl-statusfill.st-ecole { background: #ede9fe; color: #6d28d9; }
 .planning .pl-statusfill.st-absent { background: #e5e7eb; color: #374151; }
-.pl-status-lbl { font-weight: 700; font-size: .7rem; text-transform: uppercase; letter-spacing: .04em; }
+.pl-status-lbl { font-weight: 700; font-size: .7rem; text-transform:none; letter-spacing:0; }
 .rep-carried { color: #b08400; font-weight: 800; margin-right: 2px; }
 /* En-tête du planning lecture seule (écran de pointage). */
 .pv-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
@@ -289,12 +289,12 @@ td.num { font-variant-numeric: tabular-nums; }
 .lg-cp { background: #f5b700; } .lg-ec { background: #ec4899; }
 .lg-fe { background: #d11; }
 .recap { border-collapse: collapse; table-layout: fixed; }
-.recap th { background: #1f2120; color: var(--cream); padding: 6px 2px; text-align: center; font-weight: 600; font-size: .8rem; border: 1px solid var(--border); width: 110px; }
+.recap th { background: #1E1A3A; color: var(--cream); padding: 6px 2px; text-align: center; font-weight: 600; font-size: .8rem; border: 1px solid var(--border); width: 110px; }
 .recap td { border: 1px solid var(--border); height: 26px; padding: 0 var(--rc-pr, 18px) 0 var(--rc-pl, 7px); position: relative; vertical-align: middle; white-space: nowrap; font-size: .8rem; }
-.recap td.rc-empty { background: #f4f3ef; }
+.recap td.rc-empty { background: #F1EFFA; }
 .recap .rc-num { font-weight: 700; }
 .recap .rc-dow { color: #999; margin-left: 3px; }
-.recap td.rc-we { background: #f1efe9; }
+.recap td.rc-we { background: #F1EFFA; }
 .recap td.rc-ferie .rc-num, .recap td.rc-ferie .rc-dow { color: #d11; font-weight: 800; }
 .recap td.rc-click { cursor: pointer; }
 .recap td.rc-click:hover { background: #fff3df; }
@@ -309,10 +309,10 @@ td.num { font-variant-numeric: tabular-nums; }
 .rc-lbl-cp { color: #9a7400; }
 .rc-lbl-ec { color: #be185d; }
 .planning .pl-day-head { cursor: pointer; }
-.planning .pl-day-head:hover { text-decoration: underline; background: #2a2c29; }
+.planning .pl-day-head:hover { text-decoration: underline; background: #2D2850; }
 .wk-print-dates { display: none; } /* visible uniquement à l'impression (PDF) */
 /* Ligne « Extra » : deux cases par jour (midi / soir), texte libre cliquable. */
-.planning .pl-extra-row .pl-name { background: #fff7ec; }
+.planning .pl-extra-row .pl-name { background: #F1EFFA; }
 .planning .pl-extra-cell { padding: 0; vertical-align: top; }
 .pl-extra-sub { display: block; padding: 0 4px; cursor: pointer; min-height: 0; text-align: center; font-size: .85rem; font-weight: 700; line-height: 1.28; }
 .pl-extra-sub + .pl-extra-sub { border-top: 1px dashed var(--border); }
@@ -321,7 +321,7 @@ td.num { font-variant-numeric: tabular-nums; }
 .pl-extra-txt { font-weight: 600; color: #5a4500; white-space: pre-wrap; }
 .toast {
   position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
-  background: #1f2120; color: #fff8f0; padding: 11px 18px; border-radius: 10px;
+  background: #1E1A3A; color: #FFFFFF; padding: 11px 18px; border-radius: 10px;
   font-weight: 600; opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 200;
 }
 .toast.show { opacity: 1; }
@@ -331,7 +331,7 @@ td.num { font-variant-numeric: tabular-nums; }
 /* Échange : « E » à gauche quand on travaille un jour de repos. */
 .pl-exchange {
   position: absolute; left: 1px; top: 50%; transform: translateY(-50%); z-index: 2;
-  font-size: .52rem; font-weight: 800; line-height: 1; color: #1f2120;
+  font-size: .52rem; font-weight: 800; line-height: 1; color: #1E1A3A;
   background: rgba(255,255,255,.85); border: 1px solid rgba(0,0,0,.25);
   border-radius: 3px; padding: 1px 2px;
 }
@@ -368,17 +368,17 @@ td.num { font-variant-numeric: tabular-nums; }
 .emp-table { min-width: 460px; }
 .link-btn { white-space: nowrap; }
 .drag-handle {
-  cursor: grab; color: #b0a99e; text-align: center; width: 30px;
+  cursor: grab; color: #A9A4C2; text-align: center; width: 30px;
   font-size: 1.1rem; user-select: none; touch-action: none;
 }
 .drag-handle:active { cursor: grabbing; }
 .sortable-ghost { opacity: .4; }
-.sortable-chosen { background: #faf3e8; }
+.sortable-chosen { background: #F1EFFA; }
 
 /* Cases du planning cliquables + badges de statut */
 .pl-click { cursor: pointer; }
-.pl-click:hover { background: #fdf6ec; }
-.pl-empty { color: #cdc8c0; font-weight: 700; }
+.pl-click:hover { background: #F1EFFA; }
+.pl-empty { color: #A9A4C2; font-weight: 700; }
 .st-cp { background: #dbeafe; color: #1e40af; }
 .st-am { background: #fee2e2; color: #b91c1c; }
 .st-ecole { background: #ede9fe; color: #6d28d9; }
@@ -402,12 +402,12 @@ td.num { font-variant-numeric: tabular-nums; }
 .ad-wrap { max-height: 50vh; overflow: auto; margin-top: 12px; border: 1px solid var(--border); border-radius: 10px; }
 .ad-table { width: 100%; border-collapse: collapse; font-size: .85rem; }
 .ad-table th, .ad-table td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; }
-.ad-table th { position: sticky; top: 0; background: #faf3e8; font-weight: 700; }
+.ad-table th { position: sticky; top: 0; background: #F1EFFA; font-weight: 700; }
 .ad-table tr:last-child td { border-bottom: 0; }
 .ad-table tr.ad-phantom { background: #fef2f2; }
 .ad-table tr.ad-phantom td { color: #b91c1c; font-weight: 600; }
 .cell-existing {
-  background: #faf3e8; border-radius: 10px; padding: 10px 12px; margin-top: 10px;
+  background: #F1EFFA; border-radius: 10px; padding: 10px 12px; margin-top: 10px;
   font-size: .9rem; color: var(--text);
 }
 .shift-block {
@@ -422,8 +422,8 @@ td.num { font-variant-numeric: tabular-nums; }
 .time-sel select { padding: 5px 6px; border: 1px solid var(--border); border-radius: 8px; font-family: inherit; font-size: .85rem; background: #fff; color: var(--text); }
 .time-sel .time-colon { color: var(--muted); font-weight: 700; }
 
-.report-day { color: var(--text); background: #faf3e8; padding: 8px 12px; box-shadow: inset 3px 0 0 var(--gold); }
-.report-total td { font-weight: 700; background: #f0eadf; color: var(--text); }
+.report-day { color: var(--text); background: #F1EFFA; padding: 8px 12px; box-shadow: inset 3px 0 0 var(--gold); }
+.report-total td { font-weight: 700; background: #F1EFFA; color: var(--text); }
 .empty { text-align: center; color: var(--muted); padding: 30px; }
 
 .login-wrap { max-width: 360px; margin: 60px auto; }

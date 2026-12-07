@@ -12,21 +12,21 @@
   const css = `
   .cpv { background:#fff; border:2px solid var(--gold); border-radius:12px; padding:12px 14px 14px; margin:0 0 18px; }
   .cpv-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; }
-  .cpv-title { font-size:.82rem; font-weight:900; text-transform:uppercase; letter-spacing:.06em; color:var(--gold-dark); }
+  .cpv-title { font-size:.82rem; font-weight:900; text-transform:none; letter-spacing:0; color:var(--gold-dark); }
   .cpv-nav { display:flex; align-items:center; gap:6px; }
-  .cpv-nav button { border:0; background:#f1ece2; color:var(--dark); border-radius:9px; padding:7px 10px; font:inherit; font-weight:800; font-size:.8rem; cursor:pointer; }
-  .cpv-nav button:hover { background:#e8e0d0; }
+  .cpv-nav button { border:0; background:#F1EFFA; color:var(--dark); border-radius:9px; padding:7px 10px; font:inherit; font-weight:800; font-size:.8rem; cursor:pointer; }
+  .cpv-nav button:hover { background:#F1EFFA; }
   .cpv-week { font-weight:800; font-size:.86rem; color:var(--dark); min-width:118px; text-align:center; }
   .cpv-wrap { overflow-x:auto; -webkit-overflow-scrolling:touch; }
   .cpv-table { border-collapse:collapse; width:100%; min-width:560px; table-layout:fixed; font-variant-numeric:tabular-nums; }
   .cpv-table th, .cpv-table td { border:1px solid var(--border); padding:0; text-align:center; vertical-align:middle; }
-  .cpv-table thead th { background:#1f2120; color:var(--cream); font-size:.72rem; font-weight:700; padding:5px 2px; line-height:1.2; }
+  .cpv-table thead th { background:#1E1A3A; color:var(--cream); font-size:.72rem; font-weight:700; padding:5px 2px; line-height:1.2; }
   .cpv-table thead th.cpv-today { background:var(--gold-dark); }
   .cpv-table .cpv-name { width:84px; text-align:left; padding:4px 6px; font-size:.8rem; font-weight:700; color:var(--dark);
-    background:#faf3e8; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; position:sticky; left:0; z-index:1; }
-  .cpv-table thead th.cpv-name { background:#1f2120; color:var(--cream); z-index:2; }
-  .cpv-table tbody tr > td { border-top-color:#1f2120; border-bottom-color:#1f2120; }
-  .cpv-table tbody tr:nth-child(even) td.cpv-work { background:#f7f5f0; }
+    background:#F1EFFA; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; position:sticky; left:0; z-index:1; }
+  .cpv-table thead th.cpv-name { background:#1E1A3A; color:var(--cream); z-index:2; }
+  .cpv-table tbody tr > td { border-top-color:#1E1A3A; border-bottom-color:#1E1A3A; }
+  .cpv-table tbody tr:nth-child(even) td.cpv-work { background:#F1EFFA; }
   .cpv-table td.cpv-work { background:#fff; height:34px; }
   .cpv-table td.cpv-tdy { box-shadow: inset 2px 0 0 var(--gold), inset -2px 0 0 var(--gold); }
   .cpv-x { position:relative; background:#d7d7d4 !important; }
@@ -41,12 +41,12 @@
   .cpv-stack { display:flex; flex-direction:column; height:100%; min-height:34px; }
   .cpv-half { flex:1 1 50%; min-height:17px; display:flex; align-items:center; justify-content:center; gap:3px;
     font-size:.68rem; font-weight:700; color:var(--dark); line-height:1.1; white-space:nowrap; }
-  .cpv-half + .cpv-half { border-top:1px dashed #cfc8bb; }
-  .cpv-half.cpv-h { background:#fbf3e3; }
+  .cpv-half + .cpv-half { border-top:1px dashed #A9A4C2; }
+  .cpv-half.cpv-h { background:#F1EFFA; }
   .cpv-half.cpv-cp { background:#dbeafe; color:#1e40af; font-weight:800; }
   .cpv-half.cpv-ech { background:#fde9c8; color:#8a5a00; font-weight:800; }
   .cpv-full { min-height:34px; display:flex; align-items:center; justify-content:center; font-size:.68rem; font-weight:700;
-    background:#fbf3e3; color:var(--dark); line-height:1.15; white-space:nowrap; padding:0 2px; }
+    background:#F1EFFA; color:var(--dark); line-height:1.15; white-space:nowrap; padding:0 2px; }
   .cpv-ex { font-size:.56rem; font-weight:900; color:#8a5a00; border:1px solid #c9973a; border-radius:4px; padding:0 3px; }
   .cpv-legend { display:flex; flex-wrap:wrap; gap:4px 14px; margin-top:8px; font-size:.72rem; color:var(--muted); }
   .cpv-legend i { display:inline-block; width:14px; height:10px; border:1px solid var(--border); vertical-align:-1px; margin-right:4px; }
@@ -171,7 +171,7 @@
       }
       html += '</tbody></table></div>'
         + '<div class="cpv-legend"><span><i style="background:#d7d7d4"></i>repos / service non travaillé</span>'
-        + '<span><i style="background:#fbf3e3"></i>horaires (demi, continue)</span>'
+        + '<span><i style="background:#F1EFFA"></i>horaires (demi, continue)</span>'
         + '<span><i style="background:#dbeafe"></i>congé payé</span><span><i style="background:#fff"></i>journée complète</span></div>';
     }
     box.innerHTML = html;

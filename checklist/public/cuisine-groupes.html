@@ -10,9 +10,9 @@
     .viewbar { display: flex; gap: 8px; flex-wrap: wrap; margin: 4px 0 10px; }
     .vb { padding: 8px 14px; border-radius: 9px; border: 1.5px solid var(--border); font-weight: 800; font-size: .85rem; cursor: pointer;
       font-family: inherit; background: #fff; color: var(--muted); }
-    .vb.active { background: var(--gold); border-color: var(--gold); color: #1f2120; }
+    .vb.active { background: var(--gold); border-color: var(--gold); color: #1E1A3A; }
     .board { margin: 18px 0; }
-    .board h2 { font-size: 1.05rem; font-weight: 900; color: var(--dark); margin: 0 0 10px; text-transform: uppercase; letter-spacing: .04em; }
+    .board h2 { font-size: 1.05rem; font-weight: 900; color: var(--dark); margin: 0 0 10px; text-transform:none; letter-spacing:0; }
     .board h2 .wk { color: var(--gold); font-weight: 600; font-size: .85rem; text-transform: none; letter-spacing: 0; margin-left: 8px; }
 
     /* --- Barre d'outils : Ajouter (date + OK) · Rechercher · PDF --- */
@@ -22,7 +22,7 @@
     .g-tool input[type=date] { border: 1.5px solid var(--border); border-radius: 9px; padding: 7px 8px; font-family: inherit; font-size: .9rem; color: var(--dark); background: #fff; }
     .g-tool .btn { padding: 8px 12px; border-radius: 9px; }
     .g-tool-btn { font: inherit; font-weight: 800; font-size: .88rem; color: var(--dark); cursor: pointer; text-decoration: none; }
-    .g-tool-btn.on { background: #fbf3e3; border-color: var(--gold); }
+    .g-tool-btn.on { background: #F1EFFA; border-color: var(--gold); }
     .g-tool-btn:hover { border-color: var(--gold); }
 
     /* --- Recherche (repliée par défaut) --- */
@@ -32,7 +32,7 @@
     .g-search input[type=text] { flex: 1; min-width: 150px; }
     .gs-results { flex-basis: 100%; display: flex; flex-direction: column; gap: 6px; }
     .gs-results:empty { display: none; }
-    .gs-hit { display: flex; gap: 12px; align-items: center; width: 100%; text-align: left; background: #faf7f1; border: 1.5px solid var(--border); border-radius: 10px; padding: 8px 12px; font: inherit; font-size: .92rem; color: var(--dark); cursor: pointer; }
+    .gs-hit { display: flex; gap: 12px; align-items: center; width: 100%; text-align: left; background: #F1EFFA; border: 1.5px solid var(--border); border-radius: 10px; padding: 8px 12px; font: inherit; font-size: .92rem; color: var(--dark); cursor: pointer; }
     .gs-hit:hover { border-color: var(--gold); }
     .gs-hit.annule { opacity: .6; }
     .gs-hit .gs-date { color: var(--gold-dark); font-weight: 800; white-space: nowrap; min-width: 86px; }
@@ -41,24 +41,24 @@
     /* --- Semaines --- */
     .g-week { margin: 0 0 18px; }
     .g-week-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 6px; }
-    .g-week-title { font-weight: 900; color: var(--dark); font-size: .9rem; text-transform: uppercase; letter-spacing: .04em; }
+    .g-week-title { font-weight: 900; color: var(--dark); font-size: .9rem; text-transform:none; letter-spacing:0; }
     .g-week-title .wk { color: var(--gold-dark); font-weight: 600; font-size: .82rem; text-transform: none; letter-spacing: 0; margin-left: 8px; }
     .g-navbtns { display: inline-flex; gap: 6px; }
     .g-navbtns .btn { padding: 4px 12px; font-size: 1rem; border-radius: 9px; line-height: 1.2; }
 
     /* --- Calendrier : 7 colonnes (écran large) --- */
     .gcal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
-    .gcal-day { position: relative; background: #fff; border: 1.5px solid #e8e2d9; border-radius: 12px; padding: 8px 8px 30px; min-height: 96px; }
-    .gcal-day.we { background: #faf7f1; }
+    .gcal-day { position: relative; background: #fff; border: 1.5px solid #E6E3F2; border-radius: 12px; padding: 8px 8px 30px; min-height: 96px; }
+    .gcal-day.we { background: #F1EFFA; }
     .gcal-day.past { opacity: .55; }
-    .gcal-day.today { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(197,157,95,.35); }
+    .gcal-day.today { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(91,71,224,.35); }
     .gcal-dh { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
-    .gcal-dh .dn { font-weight: 800; font-size: .78rem; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+    .gcal-dh .dn { font-weight: 800; font-size: .78rem; color: var(--muted); text-transform:none; letter-spacing:0; }
     .gcal-dh .dd { font-weight: 800; font-size: .82rem; color: var(--dark); }
     .gcal-day.today .gcal-dh .dd { color: var(--gold-dark); }
     .gcal-chips { display: flex; flex-direction: column; gap: 4px; }
-    .gcal-add { position: absolute; left: 8px; right: 8px; bottom: 6px; height: 20px; border: 1px dashed #d8d1c4; border-radius: 7px;
-      background: transparent; color: #b3ab9d; font: inherit; font-weight: 800; font-size: .85rem; line-height: 1; cursor: pointer; }
+    .gcal-add { position: absolute; left: 8px; right: 8px; bottom: 6px; height: 20px; border: 1px dashed #E6E3F2; border-radius: 7px;
+      background: transparent; color: #A9A4C2; font: inherit; font-weight: 800; font-size: .85rem; line-height: 1; cursor: pointer; }
     .gcal-add:hover { color: var(--dark); border-color: var(--gold); }
 
     /* --- Pastilles de groupe (couleur selon la taille) --- */
@@ -69,10 +69,10 @@
     .chip-g .cp { flex: 0 0 auto; font-size: .74rem; font-weight: 800; opacity: .85; }
     .chip-g .cp::after { content: " p"; font-weight: 600; opacity: .8; }
     .chip-g.sz-s { background: #e3f3e8; color: #166534; border-color: #cfe9d8; }
-    .chip-g.sz-m { background: #f7ecd6; color: #8a6b32; border-color: #ecdcb8; }
-    .chip-g.sz-l { background: #f9dede; color: #9e1f24; border-color: #f0c6c6; }
-    .chip-g.sz-na { background: #ede9e2; color: var(--dark); border-color: #e0d9cd; }
-    .chip-g.annule { background: #eeeeee; color: #8a847c; text-decoration: line-through; border-color: #e2e2e2; }
+    .chip-g.sz-m { background: #f7ecd6; color: #4532C4; border-color: #ecdcb8; }
+    .chip-g.sz-l { background: #f9dede; color: #4532C4; border-color: #f0c6c6; }
+    .chip-g.sz-na { background: #F1EFFA; color: var(--dark); border-color: #E6E3F2; }
+    .chip-g.annule { background: #eeeeee; color: #77728F; text-decoration: line-through; border-color: #e2e2e2; }
     .chip-g:hover { filter: brightness(.96); }
 
     /* --- Téléphone : liste verticale, une ligne par jour --- */
@@ -94,28 +94,30 @@
 
     /* --- Récapitulatif (vue « Récap groupes ») --- */
     .g-list { display: flex; flex-direction: column; gap: 6px; padding: 8px; }
-    .g-item { display: block; width: 100%; text-align: left; border: 1px solid #e3ddd2; background: #fff; border-radius: 8px; padding: 7px 9px; font-family: inherit; color: #1f2120; }
+    .g-item { display: block; width: 100%; text-align: left; border: 1px solid #E6E3F2; background: #fff; border-radius: 8px; padding: 7px 9px; font-family: inherit; color: #1E1A3A; }
     .g-sum { font-size: .88rem; margin-bottom: 3px; }
-    .g-line { font-size: .76rem; color: #5a5550; line-height: 1.35; }
+    .g-line { font-size: .76rem; color: #77728F; line-height: 1.35; }
     .g-item.annule { border-color: #eebcbc; background: #fdf3f3; }
-    .g-item.annule .g-sum, .g-item.annule .g-line { text-decoration: line-through; color: #9e1f24; }
-    .g-annule-badge { display: inline-block; color: #bf272d; font-weight: 800; font-size: .72rem; letter-spacing: .05em; margin-bottom: 4px; }
+    .g-item.annule .g-sum, .g-item.annule .g-line { text-decoration: line-through; color: #4532C4; }
+    .g-annule-badge { display: inline-block; color: #5B47E0; font-weight: 800; font-size: .72rem; letter-spacing: .05em; margin-bottom: 4px; }
     /* Fiche d'un groupe en lecture (toutes les infos). */
     .modal .sub { color: var(--muted); font-size: .9rem; margin: 2px 0 12px; }
     .gview { display: flex; flex-direction: column; gap: 8px; margin: 0 0 14px; }
-    .gv-line { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; background: #faf7f1; border: 1px solid var(--border); border-radius: 10px; }
+    .gv-line { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; background: #F1EFFA; border: 1px solid var(--border); border-radius: 10px; }
     .gv-lbl { flex: 0 0 110px; font-weight: 800; font-size: .8rem; color: var(--gold-dark); }
     .gv-val { flex: 1; font-size: .95rem; color: var(--dark); white-space: pre-line; line-height: 1.4; }
     .btn-green { background: #2e8b57; color: #fff; }
     .btn-blue { background: #2f6fb5; color: #fff; }
   </style>
+  <link rel="stylesheet" href="/missions.css?v=1">
+  <script src="/icones.js?v=1" defer></script>
 </head>
 <body>
   <header class="nav">
     <div class="nav-inner">
       <div class="brand">
         <div class="logo">B</div>
-        <span class="name">BŒUF <span class="amp">&amp;</span> COW</span>
+        <span class="name">Bœuf <span class="amp">&amp;</span> Cow</span>
         <span class="tag">Groupes</span>
       </div>
       <nav class="nav-links">

@@ -7,16 +7,13 @@
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=9">
   <link rel="icon" type="image/png" sizes="192x192" href="logo-192.png?v=9">
   <link rel="apple-touch-icon" href="apple-touch-icon.png?v=9">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root{
-      --bg:#f4f0e8;
-      --gold:#c59d5f; --gold-dark:#8a6b32;
-      --primary:#bf272d; --primary-dark:#9e1f24;
-      --dark:#1f2120; --muted:#5a5550;
-      --card:#fff; --card-border:#e8e2d9;
+      --bg:#F6F5FB;
+      --gold:#5B47E0; --gold-dark:#4532C4;
+      --primary:#5B47E0; --primary-dark:#4532C4;
+      --dark:#1E1A3A; --muted:#77728F;
+      --card:#fff; --card-border:#E6E3F2;
     }
     *{box-sizing:border-box;margin:0;padding:0}
     body{
@@ -28,10 +25,10 @@
     }
     /* Bandeau compact : petit logo + nom + sous-titre sur une ligne (gain de place). */
     .hero{width:100%;max-width:720px;display:flex;align-items:center;gap:14px;text-align:left;margin:0 0 18px;
-      background:#fff;border:1px solid rgba(197,157,95,.35);border-radius:14px;padding:10px 14px;
-      box-shadow:0 4px 14px rgba(31,33,32,.06)}
-    .hero img{width:44px;height:44px;border-radius:11px;box-shadow:0 3px 10px rgba(31,33,32,.18);flex:0 0 auto}
-    .hero h1{font-size:.95rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-dark);margin:0;line-height:1.2}
+      background:#fff;border:1px solid rgba(91,71,224,.35);border-radius:14px;padding:10px 14px;
+      box-shadow:0 4px 14px rgba(30,26,58,.06)}
+    .hero img{width:44px;height:44px;border-radius:11px;box-shadow:0 3px 10px rgba(30,26,58,.18);flex:0 0 auto}
+    .hero h1{font-size:.95rem;font-weight:700;letter-spacing:0;text-transform:none;color:var(--gold-dark);margin:0;line-height:1.2}
     .hero p{color:var(--muted);font-size:.8rem;margin:2px 0 0}
     .hero .ht{display:flex;flex-direction:column;min-width:0}
 
@@ -61,11 +58,11 @@
 
     .badge{
       align-self:flex-start; font-size:.7rem; font-weight:600;
-      text-transform:uppercase; letter-spacing:.06em;
+      text-transform:none; letter-spacing:0;
       padding:3px 9px; border-radius:999px;
     }
-    .badge.lock{background:rgba(197,157,95,.14);color:var(--gold-dark);border:1px solid rgba(197,157,95,.5)}
-    .badge.soon{background:rgba(31,33,32,.05);color:var(--muted);border:1px solid var(--card-border)}
+    .badge.lock{background:rgba(91,71,224,.14);color:var(--gold-dark);border:1px solid rgba(91,71,224,.5)}
+    .badge.soon{background:rgba(30,26,58,.05);color:var(--muted);border:1px solid var(--card-border)}
 
     .tile.disabled{cursor:not-allowed;opacity:.62}
     .tile.disabled:hover{transform:none;border-color:var(--card-border)}
@@ -80,11 +77,11 @@
       border-radius:18px;padding:16px 18px;
     }
     .bday-today{
-      background:linear-gradient(135deg,rgba(191,39,45,.10),rgba(197,157,95,.14));
-      border:2px solid rgba(197,157,95,.55);
+      background:linear-gradient(135deg,rgba(91,71,224,.10),rgba(91,71,224,.14));
+      border:2px solid rgba(91,71,224,.55);
     }
     .bday-title{display:flex;align-items:center;gap:8px;font-size:.78rem;font-weight:700;
-      text-transform:uppercase;letter-spacing:.08em;color:var(--gold-dark);margin-bottom:8px}
+      text-transform:none;letter-spacing:0;color:var(--gold-dark);margin-bottom:8px}
     .bday-msg{font-size:1.05rem;font-weight:700;line-height:1.4}
     .bday-msg .who{color:var(--primary)}
     .bday-next{display:flex;flex-direction:column;gap:6px}
@@ -104,6 +101,8 @@
     .jm-msg{font-size:1.02rem;font-weight:700;color:var(--dark)}
     .jm-card{border-left:4px solid var(--gold)}
   </style>
+  <link rel="stylesheet" href="/missions.css?v=1">
+  <script src="/icones.js?v=1" defer></script>
 </head>
 <body>
   <div class="hero">
@@ -117,15 +116,18 @@
   <!-- Anniversaires (compact, 2 lignes) juste sous le bandeau -->
   <section class="bday bday-top" id="bday" hidden></section>
 
+  <!-- Design Missions : niveau, série et missions du jour (check-lists + relevés) -->
+  <section class="jeu" id="jeu" hidden></section>
+
   <main class="grid">
-    <a class="tile salle" href="/salle.html">
+    <a class="tile salle" id="tile-salle" href="/salle.html">
       <span class="accent"></span>
       <span class="ic">🛎️</span>
       <span class="ttl">Salle</span>
       <span class="sub">Planning, check-lists salle &amp; managers, rapports, admin planning</span>
     </a>
 
-    <a class="tile checklist-cuisine" href="/checklist/cuisine-accueil.html">
+    <a class="tile checklist-cuisine" id="tile-cuisine" href="/checklist/cuisine-accueil.html">
       <span class="accent"></span>
       <span class="ic">🧑‍🍳</span>
       <span class="ttl">Cuisine</span>
@@ -214,6 +216,55 @@
         }
         if (html) { box.innerHTML = html; box.hidden = false; }
       }).catch(function () { /* silencieux : pas d'anniv affiché si erreur */ });
+    })();
+  </script>
+  <script>
+    // --- Missions du jour (design Missions) --------------------------------
+    (function () {
+      var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+      var L = function (n) { return window.lucideIcon ? window.lucideIcon(n) : ''; };
+      Promise.all([
+        fetch('/checklist/api/sessions').then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; }),
+        fetch('/checklist/api/jeu').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
+      ]).then(function (res) {
+        var list = Array.isArray(res[0]) ? res[0].filter(function (s) { return s.totalTasks > 0 && !/^WEEKLY/.test(s.resetMode); }) : [];
+        var jeu = res[1];
+        var de = function (cat) { return list.filter(function (s) { return s.category === cat; }); };
+        var okN = function (l) { return l.filter(function (s) { return s.status === 'TERMINE'; }).length; };
+        // Anneau de progression sur les tuiles Salle et Cuisine.
+        [['salle', 'general'], ['cuisine', 'cuisine']].forEach(function (x) {
+          var l = de(x[1]); var t = document.getElementById('tile-' + x[0]);
+          if (l.length && t) t.style.setProperty('--p', Math.round(okN(l) / l.length * 100));
+        });
+        if (!jeu) return;
+        var B = jeu.bareme;
+        var missions = [
+          ['general', 'Check-lists de la salle', '/checklist/'],
+          ['cuisine', 'Check-lists de la cuisine', '/checklist/cuisine.html'],
+          ['manager', 'Check-lists managers', '/checklist/index.html?tab=manager']
+        ].map(function (x) {
+          var l = de(x[0]); if (!l.length) return null;
+          var ok = okN(l);
+          return { fini: ok === l.length, href: x[2], t: x[1] + ' (' + ok + '/' + l.length + ')',
+            pts: l.reduce(function (n, s) { return n + B.checklist + B.tache * s.totalTasks; }, 0) };
+        }).filter(Boolean);
+        if (jeu.releves && !jeu.releves.ferme) {
+          var r = jeu.releves; var fini = r.faites >= r.attendues;
+          missions.push({ fini: fini, href: '/checklist/releves-temperatures.html', t: 'Relevé des températures' + (fini ? '' : ' (' + r.faites + '/' + r.attendues + ')'), pts: B.releve * r.attendues });
+        }
+        missions.sort(function (a, b) { return a.fini - b.fini; });
+        var total = missions.reduce(function (n, m) { return n + m.pts; }, 0);
+        var reste = missions.filter(function (m) { return !m.fini; }).length;
+        var pct = Math.max(4, Math.round((jeu.points - jeu.de) / (jeu.a - jeu.de) * 100));
+        var box = document.getElementById('jeu');
+        box.innerHTML = '<div class="jeu-top"><div class="jeu-lvl"><b>Niveau ' + jeu.niveau + ' · ' + jeu.semaine + ' pts cette semaine</b>'
+          + '<div class="jeu-bar"><i style="width:' + pct + '%"></i><span>' + (jeu.points - jeu.de) + ' / ' + (jeu.a - jeu.de) + ' pts</span></div></div>'
+          + '<span class="jeu-serie' + (jeu.serie ? ' on' : '') + '" title="Jours d’affilée avec toutes les check-lists salle et cuisine terminées">' + L('flame') + jeu.serie + '</span></div>'
+          + (missions.length ? '<div class="missions"><div class="mh">' + L('target') + '<b>Missions du jour</b><span class="xp">+' + total + ' pts</span></div>'
+            + missions.map(function (m) { return '<a class="m' + (m.fini ? ' ok' : '') + '" href="' + m.href + '"><span class="o">' + (m.fini ? L('check') : '') + '</span><span class="t">' + esc(m.t) + '</span><span class="p">+' + m.pts + '</span></a>'; }).join('')
+            + '<div class="mf">' + (reste ? 'Encore ' + reste + ' mission' + (reste > 1 ? 's' : '') + ' pour garder la série' : 'Toutes les missions sont faites, bravo l’équipe !') + '</div></div>' : '');
+        box.hidden = false;
+      });
     })();
   </script>
   <script src="/tabbar.js?v=8"></script>

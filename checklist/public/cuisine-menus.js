@@ -511,10 +511,10 @@ function closeGroup() { ov.classList.remove('show'); gDate = null; gIndex = null
   const st = document.createElement('style');
   st.textContent = `
     .g-cam { float: right; width: 46px; height: 46px; margin: -6px -6px 6px 10px; padding: 0; border: 0; border-radius: 50%;
-      background: #f6efe2; font-size: 1.4rem; line-height: 1; cursor: pointer; }
+      background: #F1EFFA; font-size: 1.4rem; line-height: 1; cursor: pointer; }
     .g-cam:disabled { opacity: .5; }
     .g-x { float: right; width: 46px; height: 46px; margin: -6px -6px 6px 8px; padding: 0; border: 0; border-radius: 50%;
-      background: #efe9dc; color: var(--dark); font-size: 1.1rem; font-weight: 800; line-height: 1; cursor: pointer; font-family: inherit; }
+      background: #F1EFFA; color: var(--dark); font-size: 1.1rem; font-weight: 800; line-height: 1; cursor: pointer; font-family: inherit; }
     .g-x + .g-cam { margin-right: 0; }
     .g-photos { margin-top: 12px; }
     .g-photos .gp-t { font-weight: 800; font-size: .8rem; color: var(--gold-dark); margin-bottom: 6px; }
@@ -523,13 +523,13 @@ function closeGroup() { ov.classList.remove('show'); gDate = null; gIndex = null
     .gp-item img { width: 100%; height: 100%; object-fit: cover; display: block; cursor: zoom-in; }
     .gp-del { position: absolute; top: 4px; right: 4px; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%;
       background: rgba(0,0,0,.62); color: #fff; font-weight: 800; cursor: pointer; font-family: inherit; }
-    .gp-conf { position: absolute; inset: 0; background: rgba(31,33,32,.88); color: #fff; display: flex; flex-direction: column;
+    .gp-conf { position: absolute; inset: 0; background: rgba(30,26,58,.88); color: #fff; display: flex; flex-direction: column;
       align-items: center; justify-content: center; gap: 6px; font-size: .74rem; font-weight: 800; text-align: center; }
     .gp-conf button { border: 0; border-radius: 8px; padding: 6px 10px; font-weight: 800; font-size: .74rem; cursor: pointer; font-family: inherit; }
-    .gp-conf .y { background: #bf272d; color: #fff; }
-    .gp-conf .n { background: #efe9dc; color: #1f2120; }
+    .gp-conf .y { background: #5B47E0; color: #fff; }
+    .gp-conf .n { background: #F1EFFA; color: #1E1A3A; }
     .gp-msg { font-size: .85rem; color: var(--muted); margin-top: 6px; min-height: 1.2em; }
-    .gp-msg.err { color: #bf272d; font-weight: 700; }
+    .gp-msg.err { color: #5B47E0; font-weight: 700; }
     .gp-view { position: fixed; inset: 0; z-index: 300; background: rgba(0,0,0,.94); display: flex; align-items: center; justify-content: center; }
     .gp-view img { max-width: 100%; max-height: 100%; object-fit: contain; }
     .gp-view .gp-bar { position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom, 0px) + 22px); display: flex; flex-wrap: wrap;
@@ -542,10 +542,10 @@ function closeGroup() { ov.classList.remove('show'); gDate = null; gIndex = null
     .gp-done .gd-i { font-size: 1.3rem; line-height: 1; }
     .gp-done small { font-weight: 600; font-size: .68rem; color: #4d7d61; }
     .gp-view .gp-dl {
-      background: rgba(255,255,255,.95); color: #1f2120; text-decoration: none; font-weight: 800; font-size: 1rem; padding: 12px 22px; border-radius: 999px;
+      background: rgba(255,255,255,.95); color: #1E1A3A; text-decoration: none; font-weight: 800; font-size: 1rem; padding: 12px 22px; border-radius: 999px;
       box-shadow: 0 4px 16px rgba(0,0,0,.4); white-space: nowrap; }
     .gp-view button { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 12px); right: 12px; width: 44px; height: 44px; border: 0;
-      border-radius: 50%; background: rgba(255,255,255,.92); color: #1f2120; font-size: 1.1rem; font-weight: 800; cursor: pointer; }`;
+      border-radius: 50%; background: rgba(255,255,255,.92); color: #1E1A3A; font-size: 1.1rem; font-weight: 800; cursor: pointer; }`;
   document.head.appendChild(st);
 })();
 

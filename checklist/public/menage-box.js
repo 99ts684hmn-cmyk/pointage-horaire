@@ -34,17 +34,17 @@
   if (window.CL_BOX_CSS) {
     const st = document.createElement('style');
     st.textContent = `
-      .menage-box { display: block; background: #fff; border: 2px solid #c59d5f; border-radius: 12px; padding: 12px 16px; margin: 0 0 12px; color: #1f2120; text-decoration: none; }
-      .menage-box .mh { display: flex; justify-content: space-between; align-items: center; font-size: .82rem; font-weight: 900; text-transform: uppercase; letter-spacing: .08em; color: #8a6b32; margin-bottom: 8px; }
-      .menage-box .mh .mc { font-weight: 700; letter-spacing: 0; text-transform: none; color: #5a5550; font-size: .78rem; margin-left: 6px; }
+      .menage-box { display: block; background: #fff; border: 2px solid #5B47E0; border-radius: 12px; padding: 12px 16px; margin: 0 0 12px; color: #1E1A3A; text-decoration: none; }
+      .menage-box .mh { display: flex; justify-content: space-between; align-items: center; font-size: .82rem; font-weight: 900; text-transform:none; letter-spacing:0; color: #4532C4; margin-bottom: 8px; }
+      .menage-box .mh .mc { font-weight: 700; letter-spacing: 0; text-transform: none; color: #77728F; font-size: .78rem; margin-left: 6px; }
       .menage-box .mh .more { margin-top: 0; white-space: nowrap; letter-spacing: 0; text-transform: none; }
-      .menage-box .mt { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px 0; border: 0; background: none; text-align: left; font: inherit; font-size: .95rem; font-weight: 600; color: #1f2120; cursor: pointer; border-top: 1px solid #f1ece4; }
+      .menage-box .mt { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px 0; border: 0; background: none; text-align: left; font: inherit; font-size: .95rem; font-weight: 600; color: #1E1A3A; cursor: pointer; border-top: 1px solid #F1EFFA; }
       .menage-box .mt:first-of-type { border-top: 0; }
-      .menage-box .mt .cb { flex: 0 0 26px; width: 26px; height: 26px; border-radius: 50%; border: 2px solid #e3ddd2; display: inline-flex; align-items: center; justify-content: center; color: #fff; font-size: .9rem; }
+      .menage-box .mt .cb { flex: 0 0 26px; width: 26px; height: 26px; border-radius: 50%; border: 2px solid #E6E3F2; display: inline-flex; align-items: center; justify-content: center; color: #fff; font-size: .9rem; }
       .menage-box .mt.busy { opacity: .5; pointer-events: none; }
-      .menage-box .mt.carried { color: #9e1f24; }
-      .menage-box .mt small { color: #5a5550; font-weight: 500; }
-      .menage-box .more { font-size: .82rem; color: #8a6b32; font-weight: 700; text-decoration: none; display: inline-block; }
+      .menage-box .mt.carried { color: #4532C4; }
+      .menage-box .mt small { color: #77728F; font-weight: 500; }
+      .menage-box .more { font-size: .82rem; color: #4532C4; font-weight: 700; text-decoration: none; display: inline-block; }
       .menage-box.done { border-color: #2e8b57; }
       .menage-box.done .mh { color: #2e8b57; }`;
     document.head.appendChild(st);

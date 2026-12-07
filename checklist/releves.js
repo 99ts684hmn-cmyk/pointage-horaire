@@ -487,6 +487,8 @@ const RAPPELS = [
     body: 'Prends le téléphone en salle et ouvre tes check-lists. Bonne journée et bon courage !' },
   { type: 'soir', heure: '17:00', fin: '19:00', title: '🌆 Le point de 17 h',
     body: 'Prends le téléphone et sers-toi des check-lists.' },
+  { type: 'service', heure: '18:55', fin: '20:00', title: '🍽️ Bon service',
+    body: 'Bon service l\'équipe ♥️', url: '/' },
 ];
 
 function alertes() {
@@ -522,7 +524,7 @@ function alertes() {
   if (!cfg.joursFermeture.includes(getDayOfWeek(today))) {
     for (const r of RAPPELS) {
       if (hm < r.heure || hm >= r.fin) continue;
-      out.push({ type: r.type, keys: [`${r.type}:${today}`], title: r.title, body: r.body, url: '/checklist/', tag: `${r.type}-${today}` });
+      out.push({ type: r.type, keys: [`${r.type}:${today}`], title: r.title, body: r.body, url: r.url || '/checklist/', tag: `${r.type}-${today}` });
     }
   }
   return out;

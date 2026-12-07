@@ -107,6 +107,14 @@
     .bday-top .bday-msg{font-size:.98rem}
     .jm-msg{font-size:1.02rem;font-weight:700;color:var(--dark)}
     .jm-card{border-left:4px solid var(--gold)}
+    .notif-banner{width:100%;max-width:720px;display:flex;align-items:center;gap:12px;margin:0 0 18px;position:relative;
+      background:#fff;border:1px solid var(--gold);border-radius:14px;padding:12px 40px 12px 14px;box-shadow:0 4px 14px rgba(31,33,32,.06)}
+    .notif-banner[hidden]{display:none}
+    .notif-banner .nb-ic{font-size:1.6rem;line-height:1}
+    .notif-banner .nb-t{display:flex;flex-direction:column;flex:1;min-width:0;font-size:.95rem}
+    .notif-banner .nb-t span{color:var(--muted);font-size:.82rem;line-height:1.35}
+    .notif-banner .nb-go{font:inherit;font-weight:800;border:0;border-radius:10px;padding:10px 14px;background:var(--gold);color:var(--dark);cursor:pointer}
+    .notif-banner .nb-x{position:absolute;top:4px;right:6px;border:0;background:none;font-size:1.3rem;color:var(--muted);cursor:pointer;padding:4px 8px}
   </style>
 </head>
 <body>
@@ -120,6 +128,9 @@
 
   <!-- Anniversaires (compact, 2 lignes) juste sous le bandeau -->
   <section class="bday bday-top" id="bday" hidden></section>
+
+  <!-- Bandeau « Activer les notifications » (disparaît une fois activé) -->
+  <section class="notif-banner" id="notif-banner" hidden></section>
 
   <main class="grid">
     <a class="tile salle" href="/salle.html">
@@ -220,6 +231,7 @@
       }).catch(function () { /* silencieux : pas d'anniv affiché si erreur */ });
     })();
   </script>
+  <script src="/notif-banner.js?v=1"></script>
   <script src="/tabbar.js?v=8"></script>
 </body>
 </html>

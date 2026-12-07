@@ -239,7 +239,7 @@
         if (!jeu) return;
         // Chaque équipe peut gagner jeu.ptsJour points par jour ; pour la cuisine,
         // les relevés de températures en valent jeu.partReleves.
-        var relOn = !!(jeu.releves && !jeu.releves.ferme);
+        var relOn = false; // relevés de températures pas comptés pour l'instant
         var missions = [
           ['general', 'Salle · check-lists', '/checklist/'],
           ['cuisine', 'Cuisine · check-lists', '/checklist/cuisine.html'],

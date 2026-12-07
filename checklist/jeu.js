@@ -24,7 +24,7 @@ const PALIER = 250;      // niveau n → n+1 : PALIER × n points de plus
 // Les check-lists des responsables cuisine comptent avec les managers.
 const EQUIPES = [
   { cle: 'salle', nom: 'Salle', cats: ['general'], releves: false },
-  { cle: 'cuisine', nom: 'Cuisine', cats: ['cuisine'], releves: true },
+  { cle: 'cuisine', nom: 'Cuisine', cats: ['cuisine'], releves: false }, // relevés pas comptés pour l'instant (Gregoire, 07/12)
   { cle: 'managers', nom: 'Managers', cats: ['manager', 'resp_cuisine'], releves: false },
 ];
 const RESET_HOUR = 2; // comme les check-lists : la journée bascule à 2 h

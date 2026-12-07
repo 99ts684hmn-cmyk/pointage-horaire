@@ -13,7 +13,7 @@
   const cuisineCtx = /\/cuisine\/|\/checklist\/(cuisine|resp|releves)/.test(path)
     || (path === '/checklist/session.html' && /from=(cuisine|resp)/.test(q))
     || (path === '/checklist/rapports.html' && /scope=cuisine/.test(q))
-    || path === '/responsable-cuisine.html' || path === '/notifications.html';
+    || path === '/responsable-cuisine.html';
   const salleCtx = !cuisineCtx && (is('/salle.html', '/pointage.html', '/admin.html', '/manager-salle.html')
     || path.startsWith('/checklist/'));
   const section = cuisineCtx ? 'cuisine' : salleCtx ? 'salle' : 'accueil';

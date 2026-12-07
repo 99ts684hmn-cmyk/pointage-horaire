@@ -26,8 +26,8 @@
 
 body { font-family: "Nunito", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
   font-weight: 600; background: var(--bg); color: var(--dark); }
-button, input, select, textarea { font-family: inherit; }
-h1, h2, h3, .page-title, .ttl, .hero h1, .brand-name, .brand .name, .shead h1, .clcard h2, .modal h2 { font-family: var(--title); }
+button:where(:not(#planning-view-panel *, #cuisine-planning *)), input:where(:not(#planning-view-panel *, #cuisine-planning *)), select:where(:not(#planning-view-panel *, #cuisine-planning *)), textarea:where(:not(#planning-view-panel *, #cuisine-planning *)) { font-family: inherit; }
+h1:where(:not(#planning-view-panel *, #cuisine-planning *)), h2:where(:not(#planning-view-panel *, #cuisine-planning *)), h3:where(:not(#planning-view-panel *, #cuisine-planning *)), .page-title, .ttl, .hero h1, .brand-name, .brand .name, .shead h1, .clcard h2, .modal h2 { font-family: var(--title); }
 input::placeholder, textarea::placeholder { color: var(--dim); }
 
 /* Titres : plus de majuscules espacées */
@@ -51,7 +51,7 @@ input::placeholder, textarea::placeholder { color: var(--dim); }
 .hero h1 { text-transform: none !important; letter-spacing: -.01em !important; color: var(--dark) !important; font-size: 1.35rem !important; font-weight: 700 !important; }
 .topbar .brand-name { text-transform: none; letter-spacing: -.01em; font-family: var(--title); font-weight: 700; }
 .topbar .brand-tag { color: var(--muted); text-transform: none; letter-spacing: 0; }
-.topbar a.cuisine-btn, .topbar a.checklist-btn { background: var(--red); color: #fff; box-shadow: 0 3px 0 var(--red-dark); }
+.topbar a.cuisine-btn, .topbar a.checklist-btn { background: var(--red); color: #fff; box-shadow: 0 3px 0 var(--red-dark); text-transform: none; letter-spacing: 0; }
 
 /* Tuiles : carte blanche, pastille ronde colorée (une couleur par tuile),
    anneau de progression quand la tuile en a une (--p, en %). */
@@ -93,7 +93,7 @@ input::placeholder, textarea::placeholder { color: var(--dim); }
 
 /* Cartes */
 .card, .global, .empty, .ap-col, .bday-card, .menage-box, .filters { border-radius: 20px !important; }
-.card { box-shadow: 0 3px 0 var(--border); border: 2px solid var(--border); }
+.card:where(:not(#planning-view-panel *, #cuisine-planning *)) { box-shadow: 0 3px 0 var(--border); border: 2px solid var(--border); }
 .global { border: 2px solid var(--border); box-shadow: 0 3px 0 var(--border); }
 .bday-card { border: 2px solid var(--border); box-shadow: 0 3px 0 var(--border); }
 .bday-today { background: linear-gradient(135deg, rgba(91,71,224,.10), rgba(255,197,49,.18)) !important; border-color: rgba(91,71,224,.35) !important; }
@@ -120,11 +120,11 @@ input::placeholder, textarea::placeholder { color: var(--dim); }
 .tagc, .clcard .carried, .trow .del, .menage-box .mt.carried { color: var(--danger); border-color: var(--danger); }
 
 /* Boutons en relief */
-.btn { border-radius: 14px; font-weight: 800; }
+.btn:where(:not(#planning-view-panel *, #cuisine-planning *)) { border-radius: 14px; font-weight: 800; }
 .btn-red, .btn-primary, .btn-gold { background: var(--red); color: #fff; box-shadow: 0 3px 0 var(--red-dark); }
 .btn-green { box-shadow: 0 3px 0 var(--green-dark); }
-.btn:active:not([disabled]) { transform: translateY(2px); box-shadow: none; }
-.btn[disabled] { box-shadow: none; }
+.btn:where(:not(#planning-view-panel *, #cuisine-planning *)):active:not([disabled]) { transform: translateY(2px); box-shadow: none; }
+.btn:where(:not(#planning-view-panel *, #cuisine-planning *))[disabled] { box-shadow: none; }
 #deact-confirm, #te-del, #raz, #raz-yes { background: var(--danger) !important; box-shadow: 0 3px 0 #B8304F !important; }
 .msg.error, .link-btn.danger { color: var(--danger); }
 .tabs { background: var(--surface-2); border: 2px solid var(--border); border-radius: 16px; }
@@ -136,8 +136,8 @@ input::placeholder, textarea::placeholder { color: var(--dim); }
 .celebrate-layer .cele-joke { color: var(--yellow); }
 
 /* Champs */
-input[type=text], input[type=number], input[type=date], input[type=time], input[type=password], input[type=email], select, textarea { border-radius: 12px; }
-input:focus, select:focus, textarea:focus { outline: none; border-color: var(--red) !important; box-shadow: 0 0 0 3px rgba(91,71,224,.15); }
+:is(input[type=text], input[type=number], input[type=date], input[type=time], input[type=password], input[type=email], select, textarea):where(:not(#planning-view-panel *, #cuisine-planning *)) { border-radius: 12px; }
+:is(input, select, textarea):where(:not(#planning-view-panel *, #cuisine-planning *)):focus { outline: none; border-color: var(--red) !important; box-shadow: 0 0 0 3px rgba(91,71,224,.15); }
 
 /* Icônes au trait (icones.js) */
 svg.lu { display: inline-block; vertical-align: -0.16em; width: 1.1em; height: 1.1em; flex: 0 0 auto; }
@@ -194,4 +194,20 @@ svg.lu.emo { margin: 0 .08em; }
 .eq .jeu-bar { height: 10px; background: var(--surface-2); }
 .eq .jeu-bar i { min-width: 10px; background: var(--c); }
 .eq-pts { font-size: .7rem; color: var(--muted); font-weight: 700; margin-top: 5px; line-height: 1.2; }
-.planning thead th.pl-name { background: var(--dark); }
+
+/* Plannings : gardés EXACTEMENT comme avant le design Missions (demande de
+   Gregoire, 07/12). On y remet les couleurs, la police et les réglages
+   d'origine ; l'administration des plannings (admin.html, /cuisine/) ne
+   charge pas ce fichier. */
+#planning-view-panel, #cuisine-planning {
+  --bg: #f4f0e8; --bg-soft: #efe9dd; --card: #fff; --card-border: #e8e2d9; --border: #e8e2d9;
+  --dark: #1f2120; --text: #1f2120; --muted: #5a5550;
+  --primary: #bf272d; --primary-dark: #9e1f24; --gold: #c59d5f; --cream: #fff8f0;
+  --green: #2f7d4f; --green-dark: #246340; --radius: 16px; --shadow: 0 8px 22px rgba(31, 33, 32, 0.10);
+  font-family: "Hanken Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-weight: normal;
+}
+#planning-view-panel, #cuisine-planning { color: #1f2120; }
+#planning-view-panel { --gold-dark: #a9853f; --red: #c0392b; --orange: #c0392b; }
+#cuisine-planning { --gold-dark: #8a6b32; --red: #bf272d; }
+#planning-view-panel :is(h1, h2, h3), #cuisine-planning :is(h1, h2, h3) { font-family: inherit; }

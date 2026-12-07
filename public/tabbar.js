@@ -53,12 +53,12 @@
       body { padding-bottom: calc(64px + env(safe-area-inset-bottom)) !important; }
       .tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: flex;
         background: rgba(255,255,255,.96); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
-        border-top: 1px solid #E6E3F2; box-shadow: 0 -4px 16px rgba(30,26,58,.08);
+        border-top: 1px solid #e3ddd2; box-shadow: 0 -4px 16px rgba(31,33,32,.08);
         padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); }
       .tabbar a { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; text-decoration: none;
-        color: #77728F; font-family: inherit; font-size: .62rem; font-weight: 700; padding: 4px 1px; border-radius: 10px; white-space: nowrap; }
+        color: #6f6961; font-family: inherit; font-size: .62rem; font-weight: 700; padding: 4px 1px; border-radius: 10px; white-space: nowrap; }
       .tabbar a .ti { font-size: 1.3rem; line-height: 1; }
-      .tabbar a.on { color: #4532C4; background: #F1EFFA; }
+      .tabbar a.on { color: #8a6b32; background: #f6efe2; }
       /* Barre « serrée » (section cuisine, libellé long « Responsable ») : texte un peu plus petit. */
       .tabbar.tc { padding-left: 2px; padding-right: 2px; }
       .tabbar.tc a { font-size: .55rem; letter-spacing: -.01em; padding: 4px 0; }

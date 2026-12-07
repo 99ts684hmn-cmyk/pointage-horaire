@@ -14,6 +14,7 @@
   const clean = (t) => String(t || '').replace(/️/g, '').trim();
 
   function swapIcons(root) {
+    if (root.closest && root.closest('#planning-view-panel,#cuisine-planning')) return;
     root.querySelectorAll('.tile .ic:not([data-lu]), .tabbar .ti:not([data-lu]), .clcard .icon:not([data-lu]), .shead .icon:not([data-lu]), .acc-head .ic:not([data-lu])').forEach((el) => {
       const e = clean(el.textContent);
       const n = el.dataset.icon || TILE[e] || EMOJI[e];
@@ -23,7 +24,7 @@
 
   const KEYS = Object.keys(EMOJI).sort((a, b) => b.length - a.length);
   const RE = new RegExp('(' + KEYS.map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')️?', 'gu');
-  const SKIP = 'script,style,textarea,input,select,option,title,.celebrate-layer,.bday-msg,[data-keep-emoji]';
+  const SKIP = 'script,style,textarea,input,select,option,title,.celebrate-layer,.bday-msg,[data-keep-emoji],#planning-view-panel,#cuisine-planning';
   function swapText(root) {
     if (!root || root.nodeType !== 1 || root.closest(SKIP)) return;
     const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);

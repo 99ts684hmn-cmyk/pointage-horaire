@@ -117,7 +117,7 @@ puis ouverte depuis son icône pour activer les notifications (iOS 16.4 ou plus)
 
 - Par défaut, deux rappels par jour (sauf jours de fermeture des relevés) : 9 h « Prends le
   téléphone en salle et ouvre tes check-lists. Bonne journée et bon courage ! » et 17 h
-  « Prends le téléphone et sers-toi des check-lists. » (textes dans checklist/releves.js → RAPPELS).
+  « Prends le téléphone et sers-toi des check-lists. », 18 h 55 « Bon service l'équipe ♥️ » (textes dans checklist/releves.js → RAPPELS).
 - En option (Réglages des alertes) : alerte si une prise de températures n'est pas faite à
   son heure limite. Chaque alerte n'est envoyée qu'une fois.
 - Activation par le bandeau en haut de l'accueil ; « Désactiver » en bas de l'accueil.

@@ -52,7 +52,7 @@
   <div class="wrap">
     <a class="back" href="/">← Accueil</a>
     <h1>🔔 Notifications</h1>
-    <p class="sub">Un rappel sur ce téléphone à 9 h et à 17 h pour penser aux check-lists (pas les jours de fermeture).</p>
+    <p class="sub">Des rappels sur ce téléphone à 9 h, 17 h et 18 h 55 (pas les jours de fermeture).</p>
 
     <!-- 1. Appli pas encore sur l'écran d'accueil (iPhone) -->
     <section class="card" id="c-install" hidden>
@@ -97,6 +97,8 @@
         <small>« Prends le téléphone en salle et ouvre tes check-lists. Bonne journée et bon courage ! »</small></span></label>
       <label class="chk"><input type="checkbox" id="t-soir"><span>Le point de 17 h
         <small>« Prends le téléphone et sers-toi des check-lists. »</small></span></label>
+      <label class="chk"><input type="checkbox" id="t-service"><span>Le point de 18 h 55
+        <small>« Bon service l'équipe ♥️ »</small></span></label>
       <label class="chk"><input type="checkbox" id="t-temp"><span>Relevé de températures oublié
         <small>En plus : une alerte si une prise n'est pas faite à son heure limite.</small></span></label>
       <button class="btn-light" id="b-test">Envoyer une notification d'essai</button>
@@ -150,6 +152,7 @@
         $('t-temp').checked = st.types.includes('temp');
         $('t-matin').checked = st.types.includes('matin');
         $('t-soir').checked = st.types.includes('soir');
+        $('t-service').checked = st.types.includes('service');
         return;
       }
       if (Notification.permission === 'denied') { show('c-denied'); return; }
@@ -158,7 +161,7 @@
       if (!$('label').value) $('label').value = isIOS ? 'iPhone' : 'Téléphone';
     }
 
-    const types = () => ['matin', 'soir', 'temp'].filter((t) => $('t-' + t).checked);
+    const types = () => ['matin', 'soir', 'service', 'temp'].filter((t) => $('t-' + t).checked);
 
     $('b-on').addEventListener('click', async () => {
       msg('m-off', '');
@@ -168,7 +171,7 @@
         if (perm !== 'granted') { await refresh(); if (perm !== 'denied') msg('m-off', 'Autorisation non donnée.'); return; }
         const { publicKey } = await fetch('/api/push/key').then((r) => r.json());
         const s = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(publicKey) });
-        await post('/api/push/subscribe', { subscription: s.toJSON(), label: $('label').value, types: ['matin', 'soir'] });
+        await post('/api/push/subscribe', { subscription: s.toJSON(), label: $('label').value, types: ['matin', 'soir', 'service'] });
         await refresh();
         msg('m-on', 'C\'est activé. Essayez « Envoyer une notification d\'essai ».', true);
       } catch (e) {
@@ -186,6 +189,7 @@
     $('t-temp').addEventListener('change', saveTypes);
     $('t-matin').addEventListener('change', saveTypes);
     $('t-soir').addEventListener('change', saveTypes);
+    $('t-service').addEventListener('change', saveTypes);
 
     $('b-test').addEventListener('click', async () => {
       $('b-test').disabled = true; msg('m-on', '');

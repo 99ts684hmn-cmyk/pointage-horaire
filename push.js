@@ -17,7 +17,7 @@ db.exec(`
     endpoint   TEXT PRIMARY KEY,
     keys       TEXT NOT NULL,
     label      TEXT,
-    types      TEXT NOT NULL DEFAULT '["matin","soir"]',
+    types      TEXT NOT NULL DEFAULT '["matin","soir","service"]',
     created_at INTEGER NOT NULL,
     last_ok    INTEGER
   );
@@ -28,10 +28,21 @@ db.exec(`
   );
 `);
 
-// matin / soir : rappels de 9 h et 17 h (check-lists).
+// matin / soir / service : rappels de 9 h, 17 h et 18 h 55.
 // temp : relevé de températures oublié à son heure limite (option).
-const TYPES = ['matin', 'soir', 'temp'];
-const DEFAULT_TYPES = ['matin', 'soir'];
+const TYPES = ['matin', 'soir', 'service', 'temp'];
+const DEFAULT_TYPES = ['matin', 'soir', 'service'];
+
+// Nouveau rappel : ajouté une fois aux téléphones déjà abonnés (chacun peut le décocher ensuite).
+for (const t of ['service']) {
+  const flag = 'push_type_ajoute_' + t;
+  if (getSetting(flag)) continue;
+  for (const r of db.prepare('SELECT endpoint, types FROM push_subscriptions').all()) {
+    let a; try { a = JSON.parse(r.types); } catch { a = []; }
+    if (Array.isArray(a) && !a.includes(t)) db.prepare('UPDATE push_subscriptions SET types = ? WHERE endpoint = ?').run(JSON.stringify([...a, t]), r.endpoint);
+  }
+  setSetting(flag, '1');
+}
 const CHECK_EVERY_MS = 5 * 60 * 1000;
 
 function vapid() {

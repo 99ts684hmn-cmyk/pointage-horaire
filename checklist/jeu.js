@@ -1,29 +1,30 @@
 'use strict';
 
-// Côté « jeu » de l'appli (design Missions, repris de Resto Gestion) : points,
-// niveau, série de jours et relevés du jour. Tout est CALCULÉ à partir de ce que
-// l'équipe saisit déjà (check-lists, relevés de températures) : aucune table et
-// aucune donnée en plus.
+// Côté « jeu » de l'appli (design Missions) : points, niveau, série de jours et
+// relevés du jour. Tout est CALCULÉ à partir de ce que l'équipe saisit déjà
+// (check-lists, relevés de températures) : aucune table et aucune donnée en plus.
 //
-// Barème : tâche cochée = 5 pts, check-list terminée = 10 pts,
-// prise de températures faite = 10 pts.
 // Chaque équipe (salle, cuisine, managers) a ses propres points, son niveau et
-// sa série : jours d'affilée où toutes SES check-lists du jour (hors hebdo)
-// sont terminées.
+// sa série. Toutes les équipes peuvent gagner LE MÊME nombre de points par jour
+// (PTS_JOUR), quel que soit le nombre de cases à cocher : les points du jour
+// sont proportionnels à la part des tâches du jour cochées. Pour la cuisine,
+// les relevés de températures valent PART_RELEVES de ces points (quand des
+// prises sont attendues ce jour-là).
+// Série : jours d'affilée où toutes les check-lists du jour de l'équipe (hors
+// hebdo) sont terminées.
 
 const express = require('express');
 const { db } = require('./db');
 
 const router = express.Router();
 
-const PTS = { tache: 5, checklist: 10, releve: 10 };
-const PALIER = 250; // niveau n → n+1 : PALIER × n points de plus
-// Une progression (points, niveau, série) par équipe. Les relevés de
-// températures comptent pour la cuisine ; les check-lists des responsables
-// cuisine comptent avec les managers.
+const PTS_JOUR = 100;    // points maximum par jour et par équipe
+const PART_RELEVES = 20; // dont, pour la cuisine, les relevés de températures
+const PALIER = 250;      // niveau n → n+1 : PALIER × n points de plus
+// Les check-lists des responsables cuisine comptent avec les managers.
 const EQUIPES = [
   { cle: 'salle', nom: 'Salle', cats: ['general'], releves: false },
-  { cle: 'cuisine', nom: 'Cuisine', cats: ['cuisine'], releves: true },
+  { cle: 'cuisine', nom: 'Cuisine', cats: ['cuisine'], releves: false }, // relevés pas comptés pour l'instant (Gregoire, 07/12)
   { cle: 'managers', nom: 'Managers', cats: ['manager', 'resp_cuisine'], releves: false },
 ];
 const RESET_HOUR = 2; // comme les check-lists : la journée bascule à 2 h
@@ -39,11 +40,13 @@ const Q = {};
 for (const e of EQUIPES) {
   const c = inCats(e.cats);
   Q[e.cle] = {
-    taches: db.prepare(`SELECT COUNT(*) n FROM completions c JOIN sessions s ON s.id = c.session_id
-      JOIN templates t ON t.id = s.template_id WHERE t.category IN ${c} AND c.is_done = 1 AND s.date >= ?`),
-    checklists: db.prepare(`SELECT COUNT(*) n FROM sessions s JOIN templates t ON t.id = s.template_id
-      WHERE t.category IN ${c} AND s.status = 'TERMINE' AND s.date >= ?`),
-    // Par jour : check-lists quotidiennes de l'équipe (avec au moins une tâche) et terminées.
+    // Par jour : tâches à faire et tâches cochées (check-lists hebdo du lundi
+    // exclues : une seule session pour toute la semaine).
+    taches: db.prepare(`SELECT s.date d, COUNT(*) n, SUM(c.is_done) ok FROM completions c
+      JOIN sessions s ON s.id = c.session_id JOIN templates t ON t.id = s.template_id
+      WHERE t.category IN ${c} AND t.reset_mode <> 'WEEKLY_MONDAY'
+      GROUP BY s.date`),
+    // Par jour : check-lists quotidiennes (avec au moins une tâche) et terminées.
     jours: db.prepare(`SELECT s.date d, COUNT(*) n, SUM(s.status = 'TERMINE') ok FROM sessions s
       JOIN templates t ON t.id = s.template_id
       WHERE t.category IN ${c} AND t.reset_mode NOT LIKE 'WEEKLY%' AND s.date >= ?
@@ -61,16 +64,32 @@ function setting(key, def) {
   } catch (e) { return def; }
 }
 
-function points(e, depuis) {
-  let n = Q[e.cle].taches.get(depuis).n * PTS.tache + Q[e.cle].checklists.get(depuis).n * PTS.checklist;
-  if (e.releves && hasReleves()) n += db.prepare('SELECT COUNT(*) n FROM (SELECT DISTINCT date, prise FROM temp_releves WHERE date >= ?)').get(depuis).n * PTS.releve;
-  return n;
-}
-
 function niveau(pts) {
   let n = 1; let bas = 0;
   while (pts >= bas + PALIER * n) { bas += PALIER * n; n += 1; }
   return { niveau: n, de: bas, a: bas + PALIER * n };
+}
+
+// Points de chaque jour pour une équipe : { 'AAAA-MM-JJ': pts }.
+function pointsParJour(e, cfg) {
+  const out = {};
+  const avecReleves = e.releves && cfg.releves;
+  const taches = new Map(Q[e.cle].taches.all().map((r) => [r.d, r]));
+  const releves = new Map();
+  if (avecReleves) {
+    for (const r of db.prepare('SELECT date d, COUNT(DISTINCT prise) n FROM temp_releves GROUP BY date').all()) releves.set(r.d, r.n);
+  }
+  for (const d of new Set([...taches.keys(), ...releves.keys()])) {
+    const parts = []; // [poids, part faite de 0 à 1]
+    const t = taches.get(d);
+    if (t && t.n > 0) parts.push([PTS_JOUR - (avecReleves ? PART_RELEVES : 0), t.ok / t.n]);
+    if (avecReleves && !cfg.ferme.includes(dow(d))) parts.push([PART_RELEVES, Math.min(releves.get(d) || 0, cfg.nb) / cfg.nb]);
+    const poids = parts.reduce((s, p) => s + p[0], 0);
+    if (!poids) continue;
+    // Toujours ramené à PTS_JOUR, même si une des parts manque ce jour-là.
+    out[d] = Math.round(parts.reduce((s, p) => s + p[0] * p[1], 0) / poids * PTS_JOUR);
+  }
+  return out;
 }
 
 // En remontant depuis hier (plus aujourd'hui s'il est déjà bouclé). Les jours
@@ -95,23 +114,28 @@ router.get('/api/jeu', (req, res) => {
   let nb = Number(setting('releves_temp_nb_prises', 2));
   if (!Number.isInteger(nb) || nb < 1) nb = 2;
   let releves = null;
-  if (hasReleves()) {
-    const enceintes = db.prepare('SELECT COUNT(*) n FROM temp_enceintes WHERE is_active = 1').get().n;
-    if (enceintes) {
-      releves = {
-        faites: Math.min(db.prepare('SELECT COUNT(DISTINCT prise) n FROM temp_releves WHERE date = ?').get(today).n, nb),
-        attendues: nb,
-        ferme: ferme.includes(dow(today)),
-      };
-    }
+  if (hasReleves() && db.prepare('SELECT COUNT(*) n FROM temp_enceintes WHERE is_active = 1').get().n) {
+    releves = {
+      faites: Math.min(db.prepare('SELECT COUNT(DISTINCT prise) n FROM temp_releves WHERE date = ?').get(today).n, nb),
+      attendues: nb,
+      ferme: ferme.includes(dow(today)),
+    };
   }
+  const cfg = { releves: !!releves, nb, ferme };
   const lundi = addDays(today, -(dow(today) - 1));
   res.json({
     equipes: EQUIPES.map((e) => {
-      const total = points(e, '0000-00-00');
-      return { cle: e.cle, nom: e.nom, points: total, ...niveau(total), semaine: points(e, lundi), serie: serie(e, today, ferme) };
+      const jours = pointsParJour(e, cfg);
+      let total = 0; let semaine = 0;
+      for (const [d, p] of Object.entries(jours)) {
+        if (d > today) continue;
+        total += p;
+        if (d >= lundi) semaine += p;
+      }
+      return { cle: e.cle, nom: e.nom, points: total, ...niveau(total), semaine, aujourdhui: jours[today] || 0, serie: serie(e, today, ferme) };
     }),
-    bareme: PTS,
+    ptsJour: PTS_JOUR,
+    partReleves: PART_RELEVES,
     releves,
   });
 });

@@ -211,3 +211,4 @@ svg.lu.emo { margin: 0 .08em; }
 #planning-view-panel { --gold-dark: #a9853f; --red: #c0392b; --orange: #c0392b; }
 #cuisine-planning { --gold-dark: #8a6b32; --red: #bf272d; }
 #planning-view-panel :is(h1, h2, h3), #cuisine-planning :is(h1, h2, h3) { font-family: inherit; }
+.eq-pts b { color: var(--dark); font-weight: 800; }

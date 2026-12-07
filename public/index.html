@@ -114,7 +114,7 @@
     .notif-banner .nb-go{font:inherit;font-weight:800;border:0;border-radius:10px;padding:10px 14px;background:var(--gold);color:var(--on-accent,#fff);cursor:pointer}
     .notif-banner .nb-x{position:absolute;top:4px;right:6px;border:0;background:none;font-size:1.3rem;color:var(--muted);cursor:pointer;padding:4px 8px}
   </style>
-  <link rel="stylesheet" href="/missions.css?v=1">
+  <link rel="stylesheet" href="/missions.css?v=2">
   <script src="/icones.js?v=1" defer></script>
 </head>
 <body>
@@ -254,7 +254,9 @@
           if (l.length && t) t.style.setProperty('--p', Math.round(okN(l) / l.length * 100));
         });
         if (!jeu) return;
-        var B = jeu.bareme;
+        // Chaque équipe peut gagner jeu.ptsJour points par jour ; pour la cuisine,
+        // les relevés de températures en valent jeu.partReleves.
+        var relOn = false; // relevés de températures pas comptés pour l'instant
         var missions = [
           ['general', 'Salle · check-lists', '/checklist/'],
           ['cuisine', 'Cuisine · check-lists', '/checklist/cuisine.html'],
@@ -263,11 +265,11 @@
           var l = de(x[0]); if (!l.length) return null;
           var ok = okN(l);
           return { fini: ok === l.length, href: x[2], t: x[1] + ' (' + ok + '/' + l.length + ')',
-            pts: l.reduce(function (n, s) { return n + B.checklist + B.tache * s.totalTasks; }, 0) };
+            pts: jeu.ptsJour - (x[0] === 'cuisine' && relOn ? jeu.partReleves : 0) };
         }).filter(Boolean);
-        if (jeu.releves && !jeu.releves.ferme) {
+        if (relOn) {
           var r = jeu.releves; var fini = r.faites >= r.attendues;
-          missions.push({ fini: fini, href: '/checklist/releves-temperatures.html', t: 'Cuisine · températures' + (fini ? '' : ' (' + r.faites + '/' + r.attendues + ')'), pts: B.releve * r.attendues });
+          missions.push({ fini: fini, href: '/checklist/releves-temperatures.html', t: 'Cuisine · températures' + (fini ? '' : ' (' + r.faites + '/' + r.attendues + ')'), pts: jeu.partReleves });
         }
         missions.sort(function (a, b) { return a.fini - b.fini; });
         var total = missions.reduce(function (n, m) { return n + m.pts; }, 0);
@@ -279,7 +281,7 @@
             return '<div class="eq eq-' + e.cle + '"><div class="eq-h"><b>' + esc(e.nom) + '</b></div>'
               + '<div class="eq-lvl"><span>Niv. ' + e.niveau + '</span><span class="eq-serie' + (e.serie ? ' on' : '') + '" title="Jours d’affilée avec toutes les check-lists ' + esc(e.nom.toLowerCase()) + ' terminées">' + L('flame') + e.serie + '</span></div>'
               + '<div class="jeu-bar"><i style="width:' + pct + '%"></i></div>'
-              + '<div class="eq-pts">' + e.semaine + ' pts cette semaine</div></div>';
+              + '<div class="eq-pts"><b>' + e.aujourdhui + '/' + jeu.ptsJour + ' pts</b><br>aujourd’hui</div></div>';
           }).join('') + '</div>'
           + (missions.length ? '<div class="missions"><div class="mh">' + L('target') + '<b>Missions du jour</b><span class="xp">+' + total + ' pts</span></div>'
             + missions.map(function (m) { return '<a class="m' + (m.fini ? ' ok' : '') + '" href="' + m.href + '"><span class="o">' + (m.fini ? L('check') : '') + '</span><span class="t">' + esc(m.t) + '</span><span class="p">+' + m.pts + '</span></a>'; }).join('')

@@ -29,6 +29,11 @@
     .g .t .prix { color: var(--muted); font-weight: 600; margin-left: 8px; }
     .g .l { font-size: .9rem; margin-top: 2px; line-height: 1.35; white-space: pre-line; }
     .g .l b { color: var(--muted); font-weight: 700; }
+    /* Menu : chaque plat précédé d'un blanc pour noter le nombre à la main. */
+    .g .mh { font-size: .9rem; margin-top: 3px; font-weight: 700; color: var(--muted); }
+    .g .mc { font-size: .92rem; margin-top: 3px; line-height: 1.5; }
+    .g .mc .mi { padding-left: 2.4em; }
+    .g .mc .ms { color: var(--muted); }
     .g.annule { opacity: .55; }
     /* Groupes sans menu : regroupés sur une seule ligne, séparés par « / ». */
     .g .t .it { white-space: nowrap; }
@@ -55,7 +60,7 @@
     <a href="cuisine-groupes.html">← Retour aux groupes</a>
   </div>
   <p class="hint" id="hint" hidden></p>
-  <h1>👥 Groupes à venir</h1>
+  <h1 id="titre">Groupes</h1>
   <p class="sub" id="sub">Chargement…</p>
   <div id="content"></div>
 
@@ -85,9 +90,30 @@
       catch (e) { return [{ nom: String(raw) }]; }
       return [];
     }
-    // PDF volontairement sobre : nom, personnes, heure et menu uniquement.
-    const LINES = [['menu', 'Menu']];
+    // PDF volontairement sobre : heure, personnes, nom et menu uniquement (sans les annulés).
     const hasMenu = (g) => !!(g.menu && String(g.menu).trim());
+    // Heure → minutes pour trier les groupes d'un jour (sans heure : à la fin).
+    const minOf = (g) => { const m = /^(\d{1,2})[:hH](\d{2})?/.exec(String(g.heure || '')); return m ? Number(m[1]) * 60 + Number(m[2] || 0) : 9999; };
+    // Groupes d'un jour affichés : sans les annulés, triés par heure.
+    const activeOf = (arr) => arr.filter((g) => !g.annule).sort((a, b) => minOf(a) - minOf(b));
+    // Ligne d'un groupe : heure, nombre de personnes, puis nom.
+    const headTxt = (g) => [g.heure ? String(g.heure).replace(':', 'h') : '', g.pers ? `${g.pers} pers` : '', g.nom || '(sans nom)'].filter(Boolean).join(' – ');
+    // Menu recopié tel qu'écrit, découpé pour laisser un blanc devant chaque plat :
+    // le titre (avant « : ») sur sa ligne, puis une ligne par partie (séparées par « – »),
+    // les choix d'une même partie (séparés par « / ») restent sur la même ligne.
+    function menuParts(menu) {
+      const out = [];
+      for (let para of String(menu).split(/\n+/)) {
+        para = para.trim(); if (!para) continue;
+        const ci = para.search(/:(?!\d)/);
+        if (ci > -1) { out.push({ head: para.slice(0, ci + 1).trim() }); para = para.slice(ci + 1).trim(); }
+        for (const c of para.split(/\s+[–—-]\s+/)) {
+          const items = c.split(/\s*\/\s*/).map((x) => x.trim()).filter(Boolean);
+          if (items.length) out.push({ items });
+        }
+      }
+      return out;
+    }
     // Lignes d'un jour : un bloc par groupe AVEC menu ; les groupes SANS menu sont
     // réunis sur une seule ligne (à la place du premier d'entre eux).
     function dayRows(arr) {
@@ -99,33 +125,34 @@
       }
       return rows;
     }
-    const headInner = (g) => `${esc(g.nom || '(sans nom)')}${g.pers ? `<span class="pers">${esc(g.pers)} pers</span>` : ''}${g.heure ? `<span class="heure">🕒 ${esc(String(g.heure).replace(':', 'h'))}</span>` : ''}`;
+    const headInner = (g) => esc(headTxt(g));
     function rowHTML(r) {
       if (r.g) return groupHTML(r.g);
       if (r.gs.length === 1) return groupHTML(r.gs[0]);
-      return `<div class="g"><div class="t multi">${r.gs.map((g) => `<span class="it${g.annule ? ' annule' : ''}">${headInner(g)}</span>`).join(' <span class="sep">/</span> ')}</div></div>`;
+      return `<div class="g"><div class="t multi">${r.gs.map((g) => `<span class="it">${headInner(g)}</span>`).join(' <span class="sep">/</span> ')}</div></div>`;
     }
     function groupHTML(g) {
       const head = `<div class="t">${headInner(g)}</div>`;
-      const lines = LINES.filter(([k]) => g[k] && String(g[k]).trim()).map(([k, l]) => `<div class="l"><b>${l} :</b> ${esc(g[k])}</div>`).join('');
-      return `<div class="g${g.annule ? ' annule' : ''}">${head}${lines}</div>`;
+      const lines = hasMenu(g) ? menuParts(g.menu).map((p) => p.head ? `<div class="mh">${esc(p.head)}</div>`
+        : `<div class="mc">${p.items.map((it) => `<span class="mi">${esc(it)}</span>`).join('<span class="ms"> /</span>')}</div>`).join('') : '';
+      return `<div class="g">${head}${lines}</div>`;
     }
     (async () => {
       const content = document.getElementById('content');
       try {
         const d = await fetch(`api/menus?groupDays=${DAYS}`).then((r) => r.json());
         const dates = d.groupes || [];
-        document.getElementById('sub').textContent = `Du ${shortDate(dates[0])} au ${shortDate(dates[dates.length - 1])} — édité le ${shortDate(d.today)}`;
+        document.getElementById('titre').textContent = `Groupes du ${shortDate(dates[0])} au ${shortDate(dates[dates.length - 1])}`;
+        document.getElementById('sub').textContent = `Édité le ${shortDate(d.today)}`;
         let total = 0;
         const blocks = dates.map((date) => {
-          const arr = parseGroups(d.cells[date] && d.cells[date].groupe);
+          const arr = activeOf(parseGroups(d.cells[date] && d.cells[date].groupe));
           if (!arr.length) return '';
-          total += arr.filter((g) => !g.annule).length;
-          const pers = arr.filter((g) => !g.annule).reduce((s, g) => s + (parseInt(g.pers, 10) || 0), 0);
-          return `<section class="day"><h2>${longDate(date)}<span class="n">${arr.length} groupe${arr.length > 1 ? 's' : ''}${pers ? ` · ${pers} pers` : ''}</span></h2>${dayRows(arr).map(rowHTML).join('')}</section>`;
+          total += arr.length;
+          return `<section class="day"><h2>${longDate(date)}</h2>${dayRows(arr).map(rowHTML).join('')}</section>`;
         }).join('');
         content.innerHTML = blocks || '<div class="empty">Aucun groupe sur les 30 prochains jours.</div>';
-        if (blocks) content.insertAdjacentHTML('beforeend', `<div class="total">${total} groupe${total > 1 ? 's' : ''} sur ${DAYS} jours (hors annulés).</div>`);
+        if (blocks) content.insertAdjacentHTML('beforeend', `<div class="total">${total} groupe${total > 1 ? 's' : ''} sur ${DAYS} jours.</div>`);
         window.__groupsData = { dates, cells: d.cells || {}, today: d.today }; // pour le PDF généré
       } catch (e) {
         content.innerHTML = '<div class="empty">Impossible de charger les groupes.</div>';
@@ -151,21 +178,40 @@
         const rows = doc.splitTextToSize(clean(txt), maxW - (indent || 0));
         for (const r of rows) { if (y > 282) { doc.addPage(); y = 18; } doc.text(r, M + (indent || 0), y); y += size * 0.42 + 1.2; }
       };
-      line('Boeuf & Cow — Groupes à venir', 16, 'bold');
-      if (d.dates.length) line(`Du ${shortDate(d.dates[0])} au ${shortDate(d.dates[d.dates.length - 1])} — édité le ${shortDate(d.today)}`, 10, 'normal', [90, 85, 80]);
+      // Menu : titre sur sa ligne, puis chaque plat précédé d'un blanc (pour noter le nombre).
+      const menuPdf = (menu) => {
+        const size = 10, step = size * 0.42 + 2.4, x0 = M + 6, xMax = M + maxW, GAP = 11;
+        const sep = ' /';
+        for (const p of menuParts(menu)) {
+          if (p.head) { y += 0.6; line(p.head, 9.5, 'bold', [90, 85, 80], 6); continue; }
+          doc.setFont('helvetica', 'normal'); doc.setFontSize(size); doc.setTextColor(40, 38, 36);
+          let x = x0;
+          const nl = () => { y += step; x = x0; };
+          if (y > 282) { doc.addPage(); y = 18; }
+          p.items.forEach((raw, i) => {
+            const it = clean(raw) + (i < p.items.length - 1 ? sep : '');
+            const w = doc.getTextWidth(it);
+            if (x > x0 && x + GAP + w > xMax) { nl(); if (y > 282) { doc.addPage(); y = 18; } }
+            const rows = doc.splitTextToSize(it, xMax - x - GAP);
+            rows.forEach((r, k) => { if (k) { nl(); if (y > 282) { doc.addPage(); y = 18; } } doc.text(r, x + GAP, y); x += GAP + doc.getTextWidth(r); });
+          });
+          nl();
+        }
+        y -= 1;
+      };
+      if (d.dates.length) line(`Groupes du ${shortDate(d.dates[0])} au ${shortDate(d.dates[d.dates.length - 1])}`, 16, 'bold');
       y += 3;
       let total = 0;
       for (const date of d.dates) {
-        const arr = parseGroups(d.cells[date] && d.cells[date].groupe);
+        const arr = activeOf(parseGroups(d.cells[date] && d.cells[date].groupe));
         if (!arr.length) continue;
-        const pers = arr.filter((g) => !g.annule).reduce((s, g) => s + (parseInt(g.pers, 10) || 0), 0);
         if (y > 265) { doc.addPage(); y = 18; }
         y += 2;
         doc.setFillColor(243, 240, 234); doc.rect(M, y - 4.5, maxW, 7, 'F');
-        line(`${longDate(date).toUpperCase()}   —   ${arr.length} groupe${arr.length > 1 ? 's' : ''}${pers ? ` · ${pers} pers` : ''}`, 10, 'bold', [138, 107, 50]);
+        line(longDate(date).toUpperCase(), 10, 'bold', [138, 107, 50]);
         y += 1;
-        total += arr.filter((g) => !g.annule).length;
-        const headOf = (g) => `${g.nom || '(sans nom)'}${g.pers ? `   ${g.pers} pers` : ''}${g.heure ? `   ${String(g.heure).replace(':', 'h')}` : ''}${g.annule ? '   (ANNULÉ)' : ''}`;
+        total += arr.length;
+        const headOf = headTxt;
         for (const r of dayRows(arr)) {
           // Groupes sans menu : une seule ligne, séparés par « / ».
           const gs = r.g ? [r.g] : r.gs;
@@ -177,12 +223,12 @@
             if (curLine && doc.getTextWidth(tryLine + '   /') > maxW - 2) { packed.push(curLine + '   /'); curLine = it; } else curLine = tryLine;
           }
           packed.push(curLine);
-          for (const p of packed) line(p, 11, 'bold', gs.every((g) => g.annule) ? [150, 150, 150] : [31, 33, 32], 2);
-          if (r.g && hasMenu(r.g)) line('Menu : ' + r.g.menu, 9.5, 'normal', [60, 56, 52], 6);
+          for (const p of packed) line(p, 11, 'bold', [31, 33, 32], 2);
+          if (r.g && hasMenu(r.g)) menuPdf(r.g.menu);
           y += 1.5;
         }
       }
-      y += 2; line(`${total} groupe${total > 1 ? 's' : ''} sur ${DAYS} jours (hors annulés).`, 9, 'italic', [90, 85, 80]);
+      y += 2; line(`${total} groupe${total > 1 ? 's' : ''} sur ${DAYS} jours — édité le ${shortDate(d.today)}`, 9, 'italic', [90, 85, 80]);
       return doc;
     }
     document.getElementById('share').addEventListener('click', async () => {

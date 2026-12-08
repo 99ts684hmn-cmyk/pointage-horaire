@@ -114,17 +114,8 @@
       }
       return out;
     }
-    // Lignes d'un jour : un bloc par groupe AVEC menu ; les groupes SANS menu sont
-    // réunis sur une seule ligne (à la place du premier d'entre eux).
-    function dayRows(arr) {
-      const rows = []; let multi = null;
-      for (const g of arr) {
-        if (hasMenu(g)) rows.push({ g });
-        else if (multi) multi.gs.push(g);
-        else { multi = { gs: [g] }; rows.push(multi); }
-      }
-      return rows;
-    }
+    // Lignes d'un jour : une réservation par ligne (jamais deux sur la même ligne).
+    const dayRows = (arr) => arr.map((g) => ({ g }));
     const headInner = (g) => esc(headTxt(g));
     function rowHTML(r) {
       if (r.g) return groupHTML(r.g);
@@ -172,11 +163,14 @@
       const d = window.__groupsData || { dates: [], cells: {} };
       const W = 210, M = 14, maxW = W - 2 * M;
       let y = 18;
+      // dry = mesure sans dessiner (pour savoir si un jour tient sur la page).
+      let dry = false;
+      const brk = () => { if (!dry && y > 282) { doc.addPage(); y = 18; } };
       const clean = (s) => String(s == null ? '' : s).replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '').trim();
       const line = (txt, size, style, color, indent) => {
         doc.setFont('helvetica', style || 'normal'); doc.setFontSize(size); doc.setTextColor(...(color || [31, 33, 32]));
         const rows = doc.splitTextToSize(clean(txt), maxW - (indent || 0));
-        for (const r of rows) { if (y > 282) { doc.addPage(); y = 18; } doc.text(r, M + (indent || 0), y); y += size * 0.42 + 1.2; }
+        for (const r of rows) { brk(); if (!dry) doc.text(r, M + (indent || 0), y); y += size * 0.42 + 1.2; }
       };
       // Menu : titre sur sa ligne, puis chaque plat précédé d'un blanc (pour noter le nombre).
       const menuPdf = (menu) => {
@@ -187,13 +181,13 @@
           doc.setFont('helvetica', 'normal'); doc.setFontSize(size); doc.setTextColor(40, 38, 36);
           let x = x0;
           const nl = () => { y += step; x = x0; };
-          if (y > 282) { doc.addPage(); y = 18; }
+          brk();
           p.items.forEach((raw, i) => {
             const it = clean(raw) + (i < p.items.length - 1 ? sep : '');
             const w = doc.getTextWidth(it);
-            if (x > x0 && x + GAP + w > xMax) { nl(); if (y > 282) { doc.addPage(); y = 18; } }
+            if (x > x0 && x + GAP + w > xMax) { nl(); brk(); }
             const rows = doc.splitTextToSize(it, xMax - x - GAP);
-            rows.forEach((r, k) => { if (k) { nl(); if (y > 282) { doc.addPage(); y = 18; } } doc.text(r, x + GAP, y); x += GAP + doc.getTextWidth(r); });
+            rows.forEach((r, k) => { if (k) { nl(); brk(); } if (!dry) doc.text(r, x + GAP, y); x += GAP + doc.getTextWidth(r); });
           });
           nl();
         }
@@ -201,32 +195,28 @@
       };
       if (d.dates.length) line(`Groupes du ${shortDate(d.dates[0])} au ${shortDate(d.dates[d.dates.length - 1])}`, 16, 'bold');
       y += 3;
+      // Un jour : bandeau date puis une ligne par réservation (+ menu).
+      const drawDay = (date, arr) => {
+        y += 2;
+        if (!dry) { doc.setFillColor(243, 240, 234); doc.rect(M, y - 4.5, maxW, 7, 'F'); }
+        line(longDate(date).toUpperCase(), 10, 'bold', [138, 107, 50]);
+        y += 1;
+        for (const g of arr) {
+          line(headTxt(g), 11, 'bold', [31, 33, 32], 2);
+          if (hasMenu(g)) menuPdf(g.menu);
+          y += 1.5;
+        }
+      };
       let total = 0;
       for (const date of d.dates) {
         const arr = activeOf(parseGroups(d.cells[date] && d.cells[date].groupe));
         if (!arr.length) continue;
-        if (y > 265) { doc.addPage(); y = 18; }
-        y += 2;
-        doc.setFillColor(243, 240, 234); doc.rect(M, y - 4.5, maxW, 7, 'F');
-        line(longDate(date).toUpperCase(), 10, 'bold', [138, 107, 50]);
-        y += 1;
         total += arr.length;
-        const headOf = headTxt;
-        for (const r of dayRows(arr)) {
-          // Groupes sans menu : une seule ligne, séparés par « / ».
-          const gs = r.g ? [r.g] : r.gs;
-          // Retour à la ligne entre deux groupes (jamais au milieu d'un groupe).
-          doc.setFont('helvetica', 'bold'); doc.setFontSize(11);
-          const packed = []; let curLine = '';
-          for (const it of gs.map((g) => clean(headOf(g)))) {
-            const tryLine = curLine ? curLine + '   /   ' + it : it;
-            if (curLine && doc.getTextWidth(tryLine + '   /') > maxW - 2) { packed.push(curLine + '   /'); curLine = it; } else curLine = tryLine;
-          }
-          packed.push(curLine);
-          for (const p of packed) line(p, 11, 'bold', [31, 33, 32], 2);
-          if (r.g && hasMenu(r.g)) menuPdf(r.g.menu);
-          y += 1.5;
-        }
+        // Un jour n'est jamais coupé entre deux pages : on mesure d'abord sa hauteur,
+        // et s'il ne tient pas dans la place restante, il commence sur une nouvelle page.
+        const y0 = y; dry = true; y = 0; drawDay(date, arr); const h = y; dry = false; y = y0;
+        if (y + h > 284 && y > 25) { doc.addPage(); y = 18; }
+        drawDay(date, arr);
       }
       y += 2; line(`${total} groupe${total > 1 ? 's' : ''} sur ${DAYS} jours — édité le ${shortDate(d.today)}`, 9, 'italic', [90, 85, 80]);
       return doc;

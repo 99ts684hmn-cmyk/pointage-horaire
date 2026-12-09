@@ -21,7 +21,8 @@ const SCOPE = new URLSearchParams(location.search).get('scope') || '';
 (function applyScope() {
   if (!SCOPE) return;
   const sub = document.querySelector('.page-sub');
-  if (sub) sub.textContent = SCOPE === 'salle' ? 'Historique des check-lists — Salle' : 'Historique des check-lists — Cuisine';
+  const NOMS = { salle: 'Salle', cuisine: 'Cuisine', manager: 'Managers salle' };
+  if (sub) sub.textContent = 'Historique des check-lists — ' + (NOMS[SCOPE] || SCOPE);
 })();
 
 (function initDates() {

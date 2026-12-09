@@ -251,7 +251,8 @@ app.get('/api/sessions/:id', (req, res) => {
   res.json({
     id: session.id, templateId: session.template_id, templateName: template.name,
     templateType: template.type, templateColor: template.color, templateIcon: template.icon,
-    resetMode: template.reset_mode, date: session.date, status: session.status,
+    resetMode: template.reset_mode, category: template.category || 'general',
+    date: session.date, status: session.status,
     completedBy: session.completed_by, completedAt: session.completed_at, tasks,
   });
 });
@@ -343,7 +344,7 @@ function cleanGroup(v) {
   return g || null;
 }
 
-// PATCH /api/templates/:id — renommer, changer l'icône et/ou le bloc d'une check-list.
+// PATCH /api/templates/:id — renommer, changer l'icône, le bloc et/ou l'équipe d'une check-list.
 app.patch('/api/templates/:id', requireAdmin, (req, res) => {
   const b = req.body || {};
   const sets = [];
@@ -351,6 +352,12 @@ app.patch('/api/templates/:id', requireAdmin, (req, res) => {
   if (typeof b.name === 'string' && b.name.trim()) { sets.push('name = ?'); args.push(b.name.trim()); }
   if (typeof b.icon === 'string' && b.icon.trim()) { sets.push('icon = ?'); args.push(b.icon.trim()); }
   if (b.group !== undefined) { sets.push('grp = ?'); args.push(cleanGroup(b.group)); } // '' → hors bloc
+  // Changer d'équipe (ex. une check-list faite par la cuisine mais rangée en salle) :
+  // elle passe alors dans la liste, le rapport et le choix du personnel de l'autre équipe.
+  if (b.category !== undefined) {
+    if (!CATEGORIES.includes(b.category)) return res.status(400).json({ error: 'Équipe inconnue' });
+    sets.push('category = ?'); args.push(b.category);
+  }
   if (!sets.length) return res.status(400).json({ error: 'Rien à modifier' });
   args.push(req.params.id);
   const r = db.prepare(`UPDATE templates SET ${sets.join(', ')} WHERE id = ?`).run(...args);

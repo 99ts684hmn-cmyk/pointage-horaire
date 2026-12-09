@@ -9,7 +9,26 @@ const sessionId = params.get('id');
 // « Retour » dépend de la provenance : cuisine, rapports, ou (défaut) salle.
 const from = params.get('from');
 // Sélecteur de clôture : salle = salariés pointage ; cuisine = cuisiniers du planning cuisine.
-const STAFF_URL = (from === 'cuisine' || from === 'resp') ? '/cuisine/api/cooks' : '/api/employees';
+// On se fie à l'équipe de la check-list elle-même (et non à la page d'où l'on vient) :
+// une check-list cuisine ouverte depuis la salle propose bien l'équipe cuisine.
+const COOKS_URL = '/cuisine/api/cooks';
+const SALLE_URL = '/api/employees';
+function staffUrlFor(category) {
+  if (category === 'cuisine' || category === 'resp_cuisine') return COOKS_URL;
+  if (category) return SALLE_URL;
+  return (from === 'cuisine' || from === 'resp') ? COOKS_URL : SALLE_URL;
+}
+let staffUrlLoaded = '';
+function loadStaff(category) {
+  const url = staffUrlFor(category);
+  if (url === staffUrlLoaded) return;
+  staffUrlLoaded = url;
+  fetch(url).then((r) => r.json()).then((e) => {
+    if (staffUrlLoaded !== url) return;
+    employees = Array.isArray(e) ? e : [];
+    if (overlay.classList.contains('show')) renderModal();
+  }).catch(() => {});
+}
 if (from === 'cuisine') {
   const back = document.getElementById('back-link');
   const navList = document.getElementById('nav-list');
@@ -51,6 +70,7 @@ async function fetchSession() {
   const r = await fetch(`api/sessions/${encodeURIComponent(sessionId)}`);
   if (!r.ok) { content.innerHTML = '<div class="empty">Session introuvable.</div>'; return; }
   session = await r.json();
+  loadStaff(session.category);
   render();
 }
 
@@ -398,6 +418,5 @@ if (!sessionId) {
   content.innerHTML = '<div class="empty">Aucune check-list indiquée.</div>';
 } else {
   // Personnel proposé à la clôture : salle = salariés pointage, cuisine = cuisiniers du planning cuisine.
-  fetch(STAFF_URL).then((r) => r.json()).then((e) => { employees = Array.isArray(e) ? e : []; }).catch(() => {});
   fetchSession();
 }

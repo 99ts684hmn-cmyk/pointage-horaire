@@ -445,8 +445,10 @@ app.get('/api/reports', (req, res) => {
   if (from) { where.push('s.date >= ?'); args.push(from); }
   if (to) { where.push('s.date <= ?'); args.push(to); }
   if (type) { where.push('t.type = ?'); args.push(type); }
-  // scope=salle → tout sauf la cuisine ; scope=cuisine → cuisine uniquement.
-  if (scope === 'salle') where.push("COALESCE(t.category,'general') != 'cuisine'");
+  // scope=salle → tout sauf la cuisine et les managers ; scope=manager → managers
+  // salle uniquement ; scope=cuisine → cuisine uniquement.
+  if (scope === 'salle') where.push("COALESCE(t.category,'general') NOT IN ('cuisine','manager')");
+  else if (scope === 'manager') where.push("t.category = 'manager'");
   else if (scope === 'cuisine') where.push("t.category = 'cuisine'");
   const sql = `
     SELECT s.*, t.name tname, t.type ttype, t.color tcolor, t.icon ticon, t.category tcategory, t.grp tgrp

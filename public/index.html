@@ -267,6 +267,9 @@
       ]).then(function (res) {
         var list = Array.isArray(res[0]) ? res[0].filter(function (s) { return s.totalTasks > 0 && !/^WEEKLY/.test(s.resetMode); }) : [];
         var jeu = res[1];
+        // Check-lists facultatives (hebdo, ménage pendant le service) : hors comptage.
+        var facult = (jeu && jeu.facultatives) || [];
+        list = list.filter(function (s) { return facult.indexOf(s.templateId) < 0; });
         var de = function (cat) { return list.filter(function (s) { return s.category === cat; }); };
         // Faite = finalisée, ou toutes ses tâches cochées (même sans avoir validé le nom).
         var fait = function (s) { return s.status === 'TERMINE' || (s.totalTasks > 0 && s.doneTasks >= s.totalTasks); };

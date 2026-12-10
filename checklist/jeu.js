@@ -66,7 +66,7 @@ for (const e of EQUIPES) {
         SUM(s.status = 'TERMINE' OR NOT EXISTS (SELECT 1 FROM completions y JOIN tasks ky ON ky.id = y.task_id
           WHERE y.session_id = s.id AND ky.is_active = 1 AND y.is_done = 0)) ok
       FROM sessions s JOIN templates t ON t.id = s.template_id
-      WHERE t.category IN ${c} AND t.reset_mode NOT LIKE 'WEEKLY%' AND s.date >= ? AND t.is_active = 1
+      WHERE t.category IN ${c} AND t.reset_mode <> 'WEEKLY_MONDAY' AND s.date >= ? AND t.is_active = 1
         AND NOT ${FACULTATIVE}
         AND EXISTS (SELECT 1 FROM completions x JOIN tasks kx ON kx.id = x.task_id WHERE x.session_id = s.id AND kx.is_active = 1)
       GROUP BY s.date`),

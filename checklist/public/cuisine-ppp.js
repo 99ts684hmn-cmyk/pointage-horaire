@@ -11,6 +11,8 @@ async function load() {
   try { templates = await fetch('api/ppp').then((r) => r.json()); }
   catch (e) { templates = []; }
   if (!Array.isArray(templates)) templates = [];
+  // Compteur et Rapport managers ont leurs propres tuiles sur l'accueil Cuisine.
+  templates = templates.filter((t) => t.key !== 'compteur' && t.key !== 'rapport');
   render();
 }
 

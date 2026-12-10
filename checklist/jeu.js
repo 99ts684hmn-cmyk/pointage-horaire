@@ -35,6 +35,14 @@ function addDays(date, n) { const d = new Date(date + 'T12:00:00'); d.setDate(d.
 function dow(date) { const d = new Date(date + 'T12:00:00').getDay(); return d === 0 ? 7 : d; }
 function businessToday() { const t = todayParis(); return hourParis() < RESET_HOUR ? addDays(t, -1) : t; }
 
+// Check-lists FACULTATIVES (Gregoire, 10/12) : les check-lists hebdo et le
+// « Ménage à faire pendant le service » ne comptent ni dans les points, ni dans
+// la série, ni dans les missions. Repérées par leur type d'origine ou leur nom.
+const FACULTATIVE = `(t.type IN ('HEBDOMADAIRE', 'MANAGER_HEBDO', 'MENAGE_HEBDO')
+  OR lower(t.name) LIKE '%hebdo%' OR lower(t.name) LIKE '%pdt service%'
+  OR lower(t.name) LIKE '%pendant service%' OR lower(t.name) LIKE '%pendant le service%')`;
+const qFacultatives = db.prepare(`SELECT t.id FROM templates t WHERE ${FACULTATIVE}`);
+
 const inCats = (cats) => `(${cats.map((c) => `'${c.replace(/'/g, '')}'`).join(',')})`;
 const Q = {};
 for (const e of EQUIPES) {
@@ -48,6 +56,7 @@ for (const e of EQUIPES) {
       JOIN sessions s ON s.id = c.session_id JOIN templates t ON t.id = s.template_id
       JOIN tasks k ON k.id = c.task_id
       WHERE t.category IN ${c} AND t.reset_mode <> 'WEEKLY_MONDAY' AND t.is_active = 1 AND k.is_active = 1
+        AND NOT ${FACULTATIVE}
       GROUP BY s.date`),
     // Par jour : check-lists quotidiennes (avec au moins une tâche) et terminées.
     // Une check-list compte comme faite si elle est finalisée OU si toutes ses
@@ -58,6 +67,7 @@ for (const e of EQUIPES) {
           WHERE y.session_id = s.id AND ky.is_active = 1 AND y.is_done = 0)) ok
       FROM sessions s JOIN templates t ON t.id = s.template_id
       WHERE t.category IN ${c} AND t.reset_mode NOT LIKE 'WEEKLY%' AND s.date >= ? AND t.is_active = 1
+        AND NOT ${FACULTATIVE}
         AND EXISTS (SELECT 1 FROM completions x JOIN tasks kx ON kx.id = x.task_id WHERE x.session_id = s.id AND kx.is_active = 1)
       GROUP BY s.date`),
   };
@@ -144,6 +154,7 @@ router.get('/api/jeu', (req, res) => {
       }
       return { cle: e.cle, nom: e.nom, points: total, ...niveau(total), semaine, aujourdhui: jours[today] || 0, serie: serie(e, today, ferme, jours) };
     }),
+    facultatives: qFacultatives.all().map((r) => r.id), // exclues des missions
     ptsJour: PTS_JOUR,
     partReleves: PART_RELEVES,
     releves,

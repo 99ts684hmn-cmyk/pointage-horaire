@@ -265,7 +265,7 @@
         fetch('/checklist/api/sessions').then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; }),
         fetch('/checklist/api/jeu').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
       ]).then(function (res) {
-        var list = Array.isArray(res[0]) ? res[0].filter(function (s) { return s.totalTasks > 0 && !/^WEEKLY/.test(s.resetMode); }) : [];
+        var list = Array.isArray(res[0]) ? res[0].filter(function (s) { return s.totalTasks > 0 && s.resetMode !== 'WEEKLY_MONDAY'; }) : [];
         var jeu = res[1];
         // Check-lists facultatives (hebdo, ménage pendant le service) : hors comptage.
         var facult = (jeu && jeu.facultatives) || [];

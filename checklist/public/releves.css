@@ -142,6 +142,7 @@ input[type=date]::-webkit-date-and-time-value, input[type=time]::-webkit-date-an
 .lv-item { display: flex; gap: 12px; align-items: center; background: #fff; border: 1.5px solid var(--border); border-radius: 12px; padding: 10px; margin-top: 8px; }
 .lv-thumbs { display: flex; gap: 6px; flex: 0 0 auto; }
 .lv-thumbs button { position: relative; width: 56px; height: 56px; border: 0; padding: 0; border-radius: 10px; overflow: hidden; background: #F1EFFA; cursor: pointer; }
+.lv-thumbs .lv-gone { font: inherit; font-size: .62rem; font-weight: 800; color: var(--muted); line-height: 1.2; cursor: default; }
 .lv-thumbs img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .lv-thumbs span { position: absolute; right: 2px; bottom: 2px; background: rgba(255,255,255,.92); border-radius: 6px; font-size: .7rem; line-height: 1; padding: 2px; }
 .lv-thumbs span svg { width: 14px; height: 14px; }

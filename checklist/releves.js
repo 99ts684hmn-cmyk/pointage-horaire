@@ -505,9 +505,36 @@ function removeLivPhoto(file) {
   try { fs.unlinkSync(photoPath(file)); } catch (e) { /* déjà absente */ }
 }
 
+// Ménage automatique (au démarrage puis toutes les 6 h) :
+//  - les photos des livraisons de plus de 12 mois sont effacées (la fiche reste) ;
+//  - les photos envoyées mais jamais rattachées à une livraison (formulaire
+//    abandonné) sont effacées au bout de 2 jours.
+const LIV_PHOTOS_MOIS = 12;
+function purgeLivraisonPhotos() {
+  try {
+    const limite = addMonths(todayParis(), -LIV_PHOTOS_MOIS);
+    const vieilles = db.prepare('SELECT id, photo_temp AS t, photo_bl AS b FROM livraison_releves WHERE date < ? AND (photo_temp IS NOT NULL OR photo_bl IS NOT NULL)').all(limite);
+    for (const r of vieilles) {
+      db.prepare('UPDATE livraison_releves SET photo_temp = NULL, photo_bl = NULL WHERE id = ?').run(r.id);
+      removeLivPhoto(r.t); removeLivPhoto(r.b);
+    }
+    if (!fs.existsSync(LIVRAISON_PHOTOS_DIR)) return;
+    const utilisees = new Set();
+    db.prepare('SELECT photo_temp AS t, photo_bl AS b FROM livraison_releves').all().forEach((r) => { utilisees.add(r.t); utilisees.add(r.b); });
+    const avant = Date.now() - 2 * 24 * 3600 * 1000;
+    for (const f of fs.readdirSync(LIVRAISON_PHOTOS_DIR)) {
+      if (!PHOTO_FILE_RE.test(f) || utilisees.has(f)) continue;
+      try { if (fs.statSync(photoPath(f)).mtimeMs < avant) fs.unlinkSync(photoPath(f)); } catch (e) { /* ignore */ }
+    }
+  } catch (e) { console.error('Ménage des photos de livraison :', e.message); }
+}
+setTimeout(purgeLivraisonPhotos, 30 * 1000).unref();
+setInterval(purgeLivraisonPhotos, 6 * 3600 * 1000).unref();
+router.purgeLivraisonPhotos = purgeLivraisonPhotos;
+
 const LIV_COLS = `id, date, heure, fournisseur, temperature, photo_temp AS photoTemp, photo_bl AS photoBl, remarque, visa,
   created_at AS createdAt, updated_at AS updatedAt`;
-function livraisonFields(b) {
+function livraisonFields(b, old) {
   const date = isDate(b.date) ? b.date : todayParis();
   if (date > todayParis()) return { error: 'Date dans le futur' };
   const fournisseur = text(b.fournisseur, 80);
@@ -515,10 +542,14 @@ function livraisonFields(b) {
   const empty = b.temperature === null || b.temperature === undefined || String(b.temperature).trim() === '';
   const temperature = num(b.temperature);
   if (!empty && temperature == null) return { error: 'Température invalide' };
-  if (!photoOk(b.photoTemp)) return { error: 'Ajoutez la photo de la température' };
-  if (!photoOk(b.photoBl)) return { error: 'Ajoutez la photo du bon de livraison' };
+  // Une livraison dont les photos ont été effacées (plus de 12 mois) reste modifiable.
+  const efface = (f, ancien) => old && !f && !ancien;
+  const photoTemp = efface(b.photoTemp, old && old.t) ? null : b.photoTemp;
+  const photoBl = efface(b.photoBl, old && old.b) ? null : b.photoBl;
+  if (photoTemp !== null && !photoOk(photoTemp)) return { error: 'Ajoutez la photo de la température' };
+  if (photoBl !== null && !photoOk(photoBl)) return { error: 'Ajoutez la photo du bon de livraison' };
   return {
-    v: [date, isHeure(b.heure) ? b.heure : null, fournisseur, temperature, b.photoTemp, b.photoBl, text(b.remarque, 300), text(b.visa, 60)],
+    v: [date, isHeure(b.heure) ? b.heure : null, fournisseur, temperature, photoTemp, photoBl, text(b.remarque, 300), text(b.visa, 60)],
   };
 }
 
@@ -576,7 +607,7 @@ router.post('/api/releves/livraisons', (req, res) => {
 router.put('/api/releves/livraisons/:id', (req, res) => {
   const old = db.prepare('SELECT photo_temp AS t, photo_bl AS b FROM livraison_releves WHERE id = ?').get(req.params.id);
   if (!old) return res.status(404).json({ error: 'Livraison introuvable' });
-  const f = livraisonFields(req.body || {});
+  const f = livraisonFields(req.body || {}, old);
   if (f.error) return res.status(400).json({ error: f.error });
   db.prepare(`UPDATE livraison_releves SET date = ?, heure = ?, fournisseur = ?, temperature = ?, photo_temp = ?, photo_bl = ?, remarque = ?, visa = ?,
     updated_at = ? WHERE id = ?`).run(...f.v, nowISO(), req.params.id);

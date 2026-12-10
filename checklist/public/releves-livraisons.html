@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Bœuf & Cow — Contrôle livraison</title>
   <link rel="stylesheet" href="styles.css?v=29">
-  <link rel="stylesheet" href="releves.css?v=3">
+  <link rel="stylesheet" href="releves.css?v=4">
   <link rel="stylesheet" href="/missions.css?v=2">
   <script src="/icones.js?v=1" defer></script>
 </head>
@@ -26,7 +26,7 @@
   <main class="wrap">
     <a class="link-back" href="releves.html">← Relevés</a>
     <h1 class="page-title" style="margin-top:8px">Contrôle livraison</h1>
-    <p class="page-sub">À chaque livraison : le fournisseur, une photo du thermomètre et une photo du bon de livraison.</p>
+    <p class="page-sub">À chaque livraison : le fournisseur, une photo du thermomètre et une photo du bon de livraison. Les photos sont gardées 12 mois.</p>
 
     <!-- ===== Formulaire ===== -->
     <section class="rform" id="form">
@@ -83,17 +83,17 @@
     const photos = { temp: null, bl: null }; // noms des fichiers envoyés
     const photoUrl = (f) => 'api/releves/livraisons/photo/' + encodeURIComponent(f);
 
-    // Réduit la photo (1800 px de côté au plus, JPEG) : lisible, et quelques
-    // centaines de Ko au lieu de plusieurs Mo.
+    // Réduit la photo (1400 px de côté au plus, JPEG) : lisible pour un
+    // thermomètre ou un BL, et environ 200 Ko au lieu de plusieurs Mo.
     async function compressImage(file) {
       const url = URL.createObjectURL(file);
       try {
         const img = await new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = url; });
-        const k = Math.min(1, 1800 / Math.max(img.naturalWidth, img.naturalHeight));
+        const k = Math.min(1, 1400 / Math.max(img.naturalWidth, img.naturalHeight));
         const c = document.createElement('canvas');
         c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
         c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-        const blob = await new Promise((ok) => c.toBlob(ok, 'image/jpeg', 0.82));
+        const blob = await new Promise((ok) => c.toBlob(ok, 'image/jpeg', 0.72));
         return blob || file;
       } catch (e) { return file; } finally { URL.revokeObjectURL(url); }
     }
@@ -160,8 +160,9 @@
         photoTemp: photos.temp, photoBl: photos.bl, remarque: $('f-rem').value.trim(), visa: $('f-visa').value.trim(),
       };
       if (!body.fournisseur) { alert('Indiquez le fournisseur.'); $('f-four').focus(); return; }
-      if (!body.photoTemp) { alert('Prenez la photo de la température.'); return; }
-      if (!body.photoBl) { alert('Prenez la photo du bon de livraison.'); return; }
+      const ancienne = editId && cache.find((r) => r.id === editId);
+      if (!body.photoTemp && !(ancienne && !ancienne.photoTemp)) { alert('Prenez la photo de la température.'); return; }
+      if (!body.photoBl && !(ancienne && !ancienne.photoBl)) { alert('Prenez la photo du bon de livraison.'); return; }
       if (!body.visa) { alert('Indiquez votre prénom (visa).'); $('f-visa').focus(); return; }
       $('f-save').disabled = true;
       try {
@@ -183,6 +184,11 @@
       document.body.appendChild(v);
     }
 
+    // Miniature d'une photo (ou case grise si la photo a été effacée après 12 mois).
+    const thumb = (f, ic, t) => (f
+      ? `<button type="button" data-zoom="${esc(f)}" title="${t}"><img src="${photoUrl(f)}" alt="" loading="lazy"><span>${ic}</span></button>`
+      : `<button type="button" class="lv-gone" disabled title="${t} effacée (plus de 12 mois)">Photo<br>effacée</button>`);
+
     async function load() {
       let m = $('h-mois').value;
       let d;
@@ -193,8 +199,7 @@
       $('four-list').innerHTML = d.fournisseurs.map((f) => `<option value="${esc(f)}">`).join('');
       $('hist').innerHTML = d.list.length ? d.list.map((r) => `<div class="lv-item">
           <div class="lv-thumbs">
-            <button type="button" data-zoom="${esc(r.photoTemp)}" title="Photo de la température"><img src="${photoUrl(r.photoTemp)}" alt="" loading="lazy"><span>🌡️</span></button>
-            <button type="button" data-zoom="${esc(r.photoBl)}" title="Photo du bon de livraison"><img src="${photoUrl(r.photoBl)}" alt="" loading="lazy"><span>🧾</span></button>
+            ${thumb(r.photoTemp, '🌡️', 'Photo de la température')}${thumb(r.photoBl, '🧾', 'Photo du bon de livraison')}
           </div>
           <div class="lv-m">
             <div class="n">${esc(r.fournisseur)}</div>

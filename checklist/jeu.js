@@ -10,8 +10,7 @@
 // sont proportionnels à la part des tâches du jour cochées. Pour la cuisine,
 // les relevés de températures valent PART_RELEVES de ces points (quand des
 // prises sont attendues ce jour-là).
-// Série : jours d'affilée où toutes les check-lists du jour de l'équipe (hors
-// hebdo) sont terminées.
+// Série : jours d'affilée où l'équipe a fait au moins 80 % de ses points du jour.
 
 const express = require('express');
 const { db } = require('./db');
@@ -20,6 +19,7 @@ const router = express.Router();
 
 const PTS_JOUR = 100;    // points maximum par jour et par équipe
 const PART_RELEVES = 20; // dont, pour la cuisine, les relevés de températures
+const SEUIL_SERIE = 80; // série : points du jour à atteindre (80 % de PTS_JOUR)
 const PALIER = 250;      // niveau n → n+1 : PALIER × n points de plus
 // Les check-lists des responsables cuisine comptent avec les managers.
 const EQUIPES = [
@@ -42,15 +42,23 @@ for (const e of EQUIPES) {
   Q[e.cle] = {
     // Par jour : tâches à faire et tâches cochées (check-lists hebdo du lundi
     // exclues : une seule session pour toute la semaine).
+    // Seules les tâches et check-lists encore actives comptent (une tâche
+    // supprimée ou une liste masquée ne doit pas faire baisser les points).
     taches: db.prepare(`SELECT s.date d, COUNT(*) n, SUM(c.is_done) ok FROM completions c
       JOIN sessions s ON s.id = c.session_id JOIN templates t ON t.id = s.template_id
-      WHERE t.category IN ${c} AND t.reset_mode <> 'WEEKLY_MONDAY'
+      JOIN tasks k ON k.id = c.task_id
+      WHERE t.category IN ${c} AND t.reset_mode <> 'WEEKLY_MONDAY' AND t.is_active = 1 AND k.is_active = 1
       GROUP BY s.date`),
     // Par jour : check-lists quotidiennes (avec au moins une tâche) et terminées.
-    jours: db.prepare(`SELECT s.date d, COUNT(*) n, SUM(s.status = 'TERMINE') ok FROM sessions s
-      JOIN templates t ON t.id = s.template_id
-      WHERE t.category IN ${c} AND t.reset_mode NOT LIKE 'WEEKLY%' AND s.date >= ?
-        AND EXISTS (SELECT 1 FROM completions x WHERE x.session_id = s.id)
+    // Une check-list compte comme faite si elle est finalisée OU si toutes ses
+    // tâches sont cochées (cochées depuis un cartouche, ou fenêtre du nom fermée
+    // sans valider : elle était faite mais n'était pas comptée).
+    jours: db.prepare(`SELECT s.date d, COUNT(*) n,
+        SUM(s.status = 'TERMINE' OR NOT EXISTS (SELECT 1 FROM completions y JOIN tasks ky ON ky.id = y.task_id
+          WHERE y.session_id = s.id AND ky.is_active = 1 AND y.is_done = 0)) ok
+      FROM sessions s JOIN templates t ON t.id = s.template_id
+      WHERE t.category IN ${c} AND t.reset_mode NOT LIKE 'WEEKLY%' AND s.date >= ? AND t.is_active = 1
+        AND EXISTS (SELECT 1 FROM completions x JOIN tasks kx ON kx.id = x.task_id WHERE x.session_id = s.id AND kx.is_active = 1)
       GROUP BY s.date`),
   };
 }
@@ -94,9 +102,11 @@ function pointsParJour(e, cfg) {
 
 // En remontant depuis hier (plus aujourd'hui s'il est déjà bouclé). Les jours
 // de fermeture (réglage des relevés) sans check-list ne cassent pas la série.
-function serie(e, today, ferme) {
+// Une journée compte dès que l'équipe a fait SEUIL_SERIE % de ses points du jour
+// (Gregoire, 10/12 : « pour les jours consécutifs 80 % suffisent »).
+function serie(e, today, ferme, pts) {
   const jours = new Map(Q[e.cle].jours.all(addDays(today, -400)).map((r) => [r.d, r]));
-  const boucle = (d) => { const j = jours.get(d); return !!(j && j.n > 0 && j.ok === j.n); };
+  const boucle = (d) => (pts[d] || 0) >= SEUIL_SERIE;
   let n = boucle(today) ? 1 : 0;
   let d = addDays(today, -1);
   for (let i = 0; i < 400; i++, d = addDays(d, -1)) {
@@ -132,7 +142,7 @@ router.get('/api/jeu', (req, res) => {
         total += p;
         if (d >= lundi) semaine += p;
       }
-      return { cle: e.cle, nom: e.nom, points: total, ...niveau(total), semaine, aujourdhui: jours[today] || 0, serie: serie(e, today, ferme) };
+      return { cle: e.cle, nom: e.nom, points: total, ...niveau(total), semaine, aujourdhui: jours[today] || 0, serie: serie(e, today, ferme, jours) };
     }),
     ptsJour: PTS_JOUR,
     partReleves: PART_RELEVES,

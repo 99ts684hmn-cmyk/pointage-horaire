@@ -268,7 +268,9 @@
         var list = Array.isArray(res[0]) ? res[0].filter(function (s) { return s.totalTasks > 0 && !/^WEEKLY/.test(s.resetMode); }) : [];
         var jeu = res[1];
         var de = function (cat) { return list.filter(function (s) { return s.category === cat; }); };
-        var okN = function (l) { return l.filter(function (s) { return s.status === 'TERMINE'; }).length; };
+        // Faite = finalisée, ou toutes ses tâches cochées (même sans avoir validé le nom).
+        var fait = function (s) { return s.status === 'TERMINE' || (s.totalTasks > 0 && s.doneTasks >= s.totalTasks); };
+        var okN = function (l) { return l.filter(fait).length; };
         // Anneau de progression sur les tuiles Salle et Cuisine.
         [['salle', 'general'], ['cuisine', 'cuisine']].forEach(function (x) {
           var l = de(x[1]); var t = document.getElementById('tile-' + x[0]);

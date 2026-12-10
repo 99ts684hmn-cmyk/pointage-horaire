@@ -42,15 +42,23 @@ for (const e of EQUIPES) {
   Q[e.cle] = {
     // Par jour : tâches à faire et tâches cochées (check-lists hebdo du lundi
     // exclues : une seule session pour toute la semaine).
+    // Seules les tâches et check-lists encore actives comptent (une tâche
+    // supprimée ou une liste masquée ne doit pas faire baisser les points).
     taches: db.prepare(`SELECT s.date d, COUNT(*) n, SUM(c.is_done) ok FROM completions c
       JOIN sessions s ON s.id = c.session_id JOIN templates t ON t.id = s.template_id
-      WHERE t.category IN ${c} AND t.reset_mode <> 'WEEKLY_MONDAY'
+      JOIN tasks k ON k.id = c.task_id
+      WHERE t.category IN ${c} AND t.reset_mode <> 'WEEKLY_MONDAY' AND t.is_active = 1 AND k.is_active = 1
       GROUP BY s.date`),
     // Par jour : check-lists quotidiennes (avec au moins une tâche) et terminées.
-    jours: db.prepare(`SELECT s.date d, COUNT(*) n, SUM(s.status = 'TERMINE') ok FROM sessions s
-      JOIN templates t ON t.id = s.template_id
-      WHERE t.category IN ${c} AND t.reset_mode NOT LIKE 'WEEKLY%' AND s.date >= ?
-        AND EXISTS (SELECT 1 FROM completions x WHERE x.session_id = s.id)
+    // Une check-list compte comme faite si elle est finalisée OU si toutes ses
+    // tâches sont cochées (cochées depuis un cartouche, ou fenêtre du nom fermée
+    // sans valider : elle était faite mais n'était pas comptée).
+    jours: db.prepare(`SELECT s.date d, COUNT(*) n,
+        SUM(s.status = 'TERMINE' OR NOT EXISTS (SELECT 1 FROM completions y JOIN tasks ky ON ky.id = y.task_id
+          WHERE y.session_id = s.id AND ky.is_active = 1 AND y.is_done = 0)) ok
+      FROM sessions s JOIN templates t ON t.id = s.template_id
+      WHERE t.category IN ${c} AND t.reset_mode NOT LIKE 'WEEKLY%' AND s.date >= ? AND t.is_active = 1
+        AND EXISTS (SELECT 1 FROM completions x JOIN tasks kx ON kx.id = x.task_id WHERE x.session_id = s.id AND kx.is_active = 1)
       GROUP BY s.date`),
   };
 }

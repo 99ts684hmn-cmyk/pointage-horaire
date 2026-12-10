@@ -5,12 +5,15 @@
 //    jours de fermeture sans relevé (paramétrables par le restaurant).
 //  - Relevé cellule de refroidissement : +63 °C → moins de 10 °C en moins de 2 h.
 //  - Relevé congélation : produits congelés, dates et sortie du congélateur.
+//  - Contrôle livraison : fournisseur, photo de la température, photo du bon de livraison.
 // Repris de l'appli Resto Gestion (même fonctionnement), pour un seul restaurant.
 // Tables dans la base check-lists (checklist.db), créées si absentes : aucune
 // donnée existante n'est modifiée.
 
+const fs = require('fs');
+const path = require('path');
 const express = require('express');
-const { db, uid, nowISO } = require('./db');
+const { db, uid, nowISO, DB_PATH } = require('./db');
 
 // Date du jour au fuseau Europe/Paris (le serveur peut tourner en UTC).
 const todayParis = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(new Date());
@@ -94,6 +97,23 @@ db.exec(`
     updated_at       TEXT
   );
   CREATE INDEX IF NOT EXISTS idx_congel_date ON congel_releves(date_congelation);
+
+  -- Contrôle à réception d'une livraison. photo_temp / photo_bl : noms des
+  -- fichiers image rangés dans le dossier livraison-photos (disque persistant).
+  CREATE TABLE IF NOT EXISTS livraison_releves (
+    id            TEXT PRIMARY KEY,
+    date          TEXT NOT NULL,
+    heure         TEXT,
+    fournisseur   TEXT NOT NULL,
+    temperature   REAL,
+    photo_temp    TEXT,
+    photo_bl      TEXT,
+    remarque      TEXT,
+    visa          TEXT,
+    created_at    TEXT NOT NULL,
+    updated_at    TEXT
+  );
+  CREATE INDEX IF NOT EXISTS idx_livraison_date ON livraison_releves(date);
 `);
 // Migration : catégorie du produit congelé (sert à calculer la date de fin de vie).
 if (!db.prepare('PRAGMA table_info(congel_releves)').all().some((c) => c.name === 'categorie')) {
@@ -459,6 +479,121 @@ router.delete('/api/releves/congel/:id', (req, res) => {
 });
 
 // =============================================================================
+//  Contrôle livraison
+// =============================================================================
+// Les photos sont des fichiers rangés à côté de la base (même disque persistant
+// en production, comme les photos d'addition des groupes) : elles survivent aux
+// mises en ligne. Envoi en deux temps : chaque photo est d'abord envoyée seule
+// (POST …/photo, renvoie son nom), puis la fiche est enregistrée avec ces noms.
+const LIVRAISON_PHOTOS_DIR = process.env.LIVRAISON_PHOTOS_DIR || path.join(path.dirname(DB_PATH), 'livraison-photos');
+const PHOTO_FILE_RE = /^[A-Za-z0-9_-]{6,64}\.(jpg|png|webp)$/;
+const PHOTO_MIME = { jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp' };
+// Type réel de l'image, lu dans ses premiers octets.
+function imageExt(buf) {
+  if (!Buffer.isBuffer(buf) || buf.length < 12) return null;
+  if (buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return 'jpg';
+  if (buf[0] === 0x89 && buf.toString('latin1', 1, 4) === 'PNG') return 'png';
+  if (buf.toString('latin1', 0, 4) === 'RIFF' && buf.toString('latin1', 8, 12) === 'WEBP') return 'webp';
+  return null;
+}
+const photoPath = (file) => path.join(LIVRAISON_PHOTOS_DIR, path.basename(file));
+const photoOk = (file) => typeof file === 'string' && PHOTO_FILE_RE.test(file) && fs.existsSync(photoPath(file));
+// Efface le fichier d'une photo qui n'est plus utilisée par aucune livraison.
+function removeLivPhoto(file) {
+  if (!file || !PHOTO_FILE_RE.test(file)) return;
+  if (db.prepare('SELECT 1 FROM livraison_releves WHERE photo_temp = ? OR photo_bl = ? LIMIT 1').get(file, file)) return;
+  try { fs.unlinkSync(photoPath(file)); } catch (e) { /* déjà absente */ }
+}
+
+const LIV_COLS = `id, date, heure, fournisseur, temperature, photo_temp AS photoTemp, photo_bl AS photoBl, remarque, visa,
+  created_at AS createdAt, updated_at AS updatedAt`;
+function livraisonFields(b) {
+  const date = isDate(b.date) ? b.date : todayParis();
+  if (date > todayParis()) return { error: 'Date dans le futur' };
+  const fournisseur = text(b.fournisseur, 80);
+  if (!fournisseur) return { error: 'Indiquez le fournisseur' };
+  const empty = b.temperature === null || b.temperature === undefined || String(b.temperature).trim() === '';
+  const temperature = num(b.temperature);
+  if (!empty && temperature == null) return { error: 'Température invalide' };
+  if (!photoOk(b.photoTemp)) return { error: 'Ajoutez la photo de la température' };
+  if (!photoOk(b.photoBl)) return { error: 'Ajoutez la photo du bon de livraison' };
+  return {
+    v: [date, isHeure(b.heure) ? b.heure : null, fournisseur, temperature, b.photoTemp, b.photoBl, text(b.remarque, 300), text(b.visa, 60)],
+  };
+}
+
+// Fournisseurs proposés : ceux de la grille Commandes, puis ceux déjà saisis.
+function livraisonFournisseurs() {
+  let grille = [];
+  try { grille = db.prepare('SELECT label FROM commandes_rows WHERE is_active = 1 ORDER BY ord').all().map((r) => r.label); } catch (e) { /* pas de grille */ }
+  const saisis = db.prepare('SELECT fournisseur, MAX(date) d FROM livraison_releves GROUP BY fournisseur ORDER BY d DESC LIMIT 80').all().map((r) => r.fournisseur);
+  const seen = new Set();
+  return [...grille, ...saisis].filter((f) => { const k = String(f).trim().toLowerCase(); if (!k || seen.has(k)) return false; seen.add(k); return true; });
+}
+
+// Livraisons d'un mois (le plus récent d'abord).
+router.get('/api/releves/livraisons', (req, res) => {
+  const mois = isMois(req.query.mois) ? req.query.mois : todayParis().slice(0, 7);
+  const list = db.prepare(`SELECT ${LIV_COLS} FROM livraison_releves WHERE date LIKE ? ORDER BY date DESC, COALESCE(heure, '') DESC, created_at DESC`)
+    .all(mois + '-%');
+  res.json({ mois, today: todayParis(), fournisseurs: livraisonFournisseurs(), list });
+});
+
+// Envoi d'une photo : le corps de la requête est l'image elle-même (10 Mo max).
+router.post('/api/releves/livraisons/photo', express.raw({ type: () => true, limit: '10mb' }), (req, res) => {
+  const ext = imageExt(req.body);
+  if (!ext) return res.status(400).json({ error: "Ce fichier n'est pas une photo (JPEG, PNG ou WebP)" });
+  const file = `${uid()}.${ext}`;
+  try {
+    fs.mkdirSync(LIVRAISON_PHOTOS_DIR, { recursive: true });
+    fs.writeFileSync(photoPath(file), req.body);
+  } catch (e) {
+    return res.status(500).json({ error: "La photo n'a pas pu être enregistrée" });
+  }
+  res.status(201).json({ ok: true, file });
+});
+
+// L'image elle-même.
+router.get('/api/releves/livraisons/photo/:file', (req, res) => {
+  const file = req.params.file;
+  if (!PHOTO_FILE_RE.test(file)) return res.status(404).end();
+  const fp = photoPath(file);
+  if (!fs.existsSync(fp)) return res.status(404).end();
+  res.setHeader('Content-Type', PHOTO_MIME[file.split('.').pop()]);
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Cache-Control', 'private, max-age=604800');
+  fs.createReadStream(fp).pipe(res);
+});
+
+router.post('/api/releves/livraisons', (req, res) => {
+  const f = livraisonFields(req.body || {});
+  if (f.error) return res.status(400).json({ error: f.error });
+  const id = uid();
+  db.prepare(`INSERT INTO livraison_releves (id, date, heure, fournisseur, temperature, photo_temp, photo_bl, remarque, visa, created_at)
+    VALUES (?,?,?,?,?,?,?,?,?,?)`).run(id, ...f.v, nowISO());
+  res.status(201).json({ ok: true, id });
+});
+router.put('/api/releves/livraisons/:id', (req, res) => {
+  const old = db.prepare('SELECT photo_temp AS t, photo_bl AS b FROM livraison_releves WHERE id = ?').get(req.params.id);
+  if (!old) return res.status(404).json({ error: 'Livraison introuvable' });
+  const f = livraisonFields(req.body || {});
+  if (f.error) return res.status(400).json({ error: f.error });
+  db.prepare(`UPDATE livraison_releves SET date = ?, heure = ?, fournisseur = ?, temperature = ?, photo_temp = ?, photo_bl = ?, remarque = ?, visa = ?,
+    updated_at = ? WHERE id = ?`).run(...f.v, nowISO(), req.params.id);
+  // Photo remplacée : l'ancienne est effacée.
+  if (old.t !== f.v[4]) removeLivPhoto(old.t);
+  if (old.b !== f.v[5]) removeLivPhoto(old.b);
+  res.json({ ok: true });
+});
+router.delete('/api/releves/livraisons/:id', (req, res) => {
+  const row = db.prepare('SELECT photo_temp AS t, photo_bl AS b FROM livraison_releves WHERE id = ?').get(req.params.id);
+  if (!row) return res.json({ ok: true, deleted: 0 });
+  db.prepare('DELETE FROM livraison_releves WHERE id = ?').run(req.params.id);
+  removeLivPhoto(row.t); removeLivPhoto(row.b);
+  res.json({ ok: true, deleted: 1 });
+});
+
+// =============================================================================
 //  Résumé du jour (sous-titres des tuiles)
 // =============================================================================
 router.get('/api/releves/resume', (req, res) => {
@@ -475,6 +610,7 @@ router.get('/api/releves/resume', (req, res) => {
     temp: { ferme, enceintes: cfg.enceintes.length, prises: cfg.nbPrises, prisesFaites },
     refroid: { enCours },
     congel: { enStock: stock.length, depasses: stock.filter((r) => r.d && r.d < today).length },
+    livraisons: { aujourdhui: db.prepare('SELECT COUNT(*) n FROM livraison_releves WHERE date = ?').get(today).n },
   });
 });
 

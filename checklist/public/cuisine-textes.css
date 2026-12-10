@@ -1,0 +1,33 @@
+/* Pages Compteur et Rapport managers (accueil Cuisine). */
+.tx-card { background: #fff; border: 2px solid var(--border); border-radius: 14px; padding: 6px 16px; margin-top: 18px; }
+.tx-row { display: flex; align-items: center; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--border); }
+.tx-row:last-child { border-bottom: 0; }
+.tx-row .tx-lbl { flex: 1 1 auto; font-weight: 800; color: var(--dark); font-size: 1rem; }
+.tx-row input { flex: 0 0 auto; width: 84px; border: 1.5px solid var(--border); border-radius: 10px; background: #F1EFFA;
+  font-family: inherit; font-size: 1.05rem; font-weight: 700; color: var(--dark); padding: 9px 10px; text-align: center; }
+.tx-row.wide { flex-direction: column; align-items: stretch; gap: 8px; }
+.tx-row.wide input { width: 100%; text-align: left; font-weight: 600; }
+.tx-row input:focus, .tx-note textarea:focus { outline: 0; border-color: var(--gold); background: #fff; }
+.tx-txt { white-space: pre-wrap; color: var(--muted); padding: 10px 0; }
+.tx-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+.tx-actions .btn { flex: 1 1 160px; }
+.tx-note { padding: 14px 0; border-bottom: 1px solid var(--border); }
+.tx-note:last-child { border-bottom: 0; }
+.tx-note label { display: block; font-weight: 800; color: var(--dark); font-size: .98rem; margin-bottom: 8px; }
+.tx-note textarea, .tx-auteur input { width: 100%; min-height: 64px; border: 1.5px solid var(--border); border-radius: 10px;
+  background: #F1EFFA; padding: 10px 12px; font-family: inherit; font-size: 1rem; color: var(--dark); line-height: 1.5; resize: vertical; }
+.tx-auteur { margin-top: 18px; }
+.tx-auteur label { display: block; font-weight: 800; color: var(--dark); margin-bottom: 6px; }
+.tx-auteur input { min-height: 0; }
+.tx-status { font-size: .85rem; font-weight: 700; color: var(--muted); margin-top: 10px; min-height: 1.2em; }
+.tx-status.ok { color: var(--green); }
+.tx-status.err { color: #b91c1c; }
+.tx-hist h2 { font-size: 1.1rem; margin: 30px 0 10px; color: var(--dark); }
+.tx-hist details { background: #fff; border: 2px solid var(--border); border-radius: 12px; margin-bottom: 10px; }
+.tx-hist summary { cursor: pointer; padding: 12px 14px; font-weight: 800; color: var(--dark); }
+.tx-hist summary small { font-weight: 600; color: var(--muted); margin-left: 6px; }
+.tx-hist .tx-h-body { padding: 0 14px 12px; }
+.tx-hist .tx-h-item { padding: 8px 0; border-top: 1px solid var(--border); }
+.tx-hist .tx-h-item b { display: block; color: var(--dark); font-size: .9rem; }
+.tx-hist .tx-h-item span { white-space: pre-wrap; color: var(--dark); }
+.tx-hist .tx-h-item.vide span { color: var(--muted); font-style: italic; }

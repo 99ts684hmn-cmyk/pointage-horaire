@@ -670,6 +670,36 @@ app.put('/api/ppp/:key', (req, res) => {
   res.json({ ok: true });
 });
 
+// --- Rapport managers cuisine (un rapport par jour de service) -------------
+function rowRapport(r) {
+  let items = [];
+  try { items = JSON.parse(r.items); } catch (e) { items = []; }
+  return { date: r.date, items: Array.isArray(items) ? items : [], auteur: r.auteur || '', updated_at: r.updated_at };
+}
+// GET /api/rapport-managers : rapport du jour + historique (60 derniers jours remplis).
+app.get('/api/rapport-managers', (req, res) => {
+  const today = businessToday();
+  const cur = db.prepare('SELECT * FROM cuisine_rapports WHERE date = ?').get(today);
+  const hist = db.prepare('SELECT * FROM cuisine_rapports WHERE date < ? ORDER BY date DESC LIMIT 60').all(today);
+  res.json({ date: today, rapport: cur ? rowRapport(cur) : null, historique: hist.map(rowRapport) });
+});
+// PUT /api/rapport-managers : enregistre le rapport du jour de service en cours
+// (les jours passés restent en lecture seule).
+app.put('/api/rapport-managers', (req, res) => {
+  const b = req.body || {};
+  if (!Array.isArray(b.items)) return res.status(400).json({ error: 'Rubriques requises' });
+  const items = b.items.slice(0, 50).map((it) => ({
+    label: String((it && it.label) || '').slice(0, 200),
+    value: String((it && it.value) || '').slice(0, 4000),
+  })).filter((it) => it.label);
+  const auteur = String(b.auteur || '').trim().slice(0, 80) || null;
+  const today = businessToday();
+  db.prepare(`INSERT INTO cuisine_rapports(date, items, auteur, updated_at) VALUES(?,?,?,?)
+    ON CONFLICT(date) DO UPDATE SET items = excluded.items, auteur = excluded.auteur, updated_at = excluded.updated_at`)
+    .run(today, JSON.stringify(items), auteur, nowISO());
+  res.json({ ok: true, date: today });
+});
+
 // PUT /api/menus/cell — écrire / effacer une case (upsert par date + slot)
 app.put('/api/menus/cell', (req, res) => {
   const b = req.body || {};

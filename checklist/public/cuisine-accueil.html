@@ -10,7 +10,7 @@
     @media (max-width: 680px) { .tiles .tile.inbar { display: none; } }
   </style>
   <link rel="stylesheet" href="/missions.css?v=2">
-  <script src="/icones.js?v=1" defer></script>
+  <script src="/icones.js?v=2" defer></script>
 </head>
 <body>
   <header class="nav">
@@ -30,8 +30,6 @@
     <!-- Cartouche « Ménage du jour » (même composant que la page des check-lists). -->
     <div class="menage-box" id="menage-box" hidden></div>
     <div class="menage-box" id="matin-box" hidden></div>
-    <!-- Planning cuisine de la semaine, en lecture seule (sans les postes). -->
-    <section id="cuisine-planning" hidden></section>
 
     <div>
       <h1 class="page-title">Cuisine</h1>
@@ -75,6 +73,18 @@
         <span class="ttl">Relevés</span>
         <span class="sub">Températures, cellule de refroidissement &amp; congélation</span>
       </a>
+      <a class="tile" href="cuisine-compteur.html">
+        <span class="accent"></span>
+        <span class="ic">🔢</span>
+        <span class="ttl">Compteur</span>
+        <span class="sub">Thon, cookies, madeleines, ris de veau, ribs…</span>
+      </a>
+      <a class="tile" href="cuisine-rapport.html">
+        <span class="accent"></span>
+        <span class="ic">📝</span>
+        <span class="ttl">Rapport managers</span>
+        <span class="sub">Contrôle et prise de notes du jour</span>
+      </a>
       <a class="tile inbar" href="/responsable-cuisine.html">
         <span class="accent"></span>
         <span class="ic">🧑‍🍳</span>
@@ -82,6 +92,9 @@
         <span class="sub">Planning cuisine, avantages staff, rapports, check-lists responsables &amp; admin</span>
       </a>
     </div>
+
+    <!-- Planning cuisine de la semaine, en lecture seule (sans les postes) : tout en bas (demande de Gregoire, 10/12). -->
+    <section id="cuisine-planning" style="margin-top:26px" hidden></section>
   </main>
 
   <script src="menage-box.js?v=5"></script>

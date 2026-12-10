@@ -134,6 +134,15 @@ db.exec(`
     ord        INTEGER NOT NULL DEFAULT 0,
     updated_at TEXT NOT NULL
   );
+  -- Rapport managers cuisine : un rapport par jour de service (contrôle et
+  -- prise de notes). items = JSON [{ label, value }] ; rubriques prises dans le
+  -- modèle PPP « rapport » (éditable dans l'admin PPP).
+  CREATE TABLE IF NOT EXISTS cuisine_rapports (
+    date       TEXT PRIMARY KEY,
+    items      TEXT NOT NULL,
+    auteur     TEXT,
+    updated_at TEXT NOT NULL
+  );
   -- Coûts matière (viandes maturées) : calculs enregistrés depuis la calculette.
   CREATE TABLE IF NOT EXISTS cost_records (
     id           TEXT PRIMARY KEY,
@@ -1141,6 +1150,28 @@ const PPP_DEFAULTS = [
 if (db.prepare('SELECT COUNT(*) c FROM ppp_templates').get().c === 0) {
   const insPpp = db.prepare('INSERT INTO ppp_templates(key,label,icon,body,ord,updated_at) VALUES(?,?,?,?,?,?)');
   PPP_DEFAULTS.forEach((p, i) => insPpp.run(p[0], p[1], p[2], p[3], i + 1, nowISO()));
+}
+
+// Modèles « Compteur » et « Rapport managers » (accueil Cuisine). Ajoutés une
+// seule fois par clé (INSERT OR IGNORE) : une modif faite ensuite dans l'admin
+// PPP n'est jamais écrasée. Ils n'apparaissent pas dans la page Commandes.
+const TEXTES_CUISINE = [
+  ['compteur', 'Compteur', '🔢', 'Thon : ...\nCookies : ...\nMadeleine : ...\nRis de veau : ...\nRibs : ...\nEJ : ...\nPJ : ...\nDJ : ...\nAutres : ...', 90],
+  ['rapport', 'Rapport managers', '📝', [
+    'Épicerie (DLC/FIFO/Nettoyage) : ...',
+    'Congel (feuille de congel/ produits à passer) : ...',
+    'Vestiaire / Sanitaire (Rangement, nettoyage) : ...',
+    'Réserve (Rangement, nettoyage) : ...',
+    'CF Haut (DLC/FIFO/Nettoyage) : ...',
+    'CF Viande (DLC/FIFO/Nettoyage) : ...',
+    'Point de vigilance Ménage : ...',
+    'Matériel (À réparer ou à commander) : ...',
+    'Points de vigilance (production/ FT / mise en place/ équipe) : ...',
+  ].join('\n'), 91],
+];
+{
+  const insTxt = db.prepare('INSERT OR IGNORE INTO ppp_templates(key,label,icon,body,ord,updated_at) VALUES(?,?,?,?,?,?)');
+  TEXTES_CUISINE.forEach((t) => insTxt.run(t[0], t[1], t[2], t[3], t[4], nowISO()));
 }
 
 module.exports = { db, uid, nowISO, DB_PATH };

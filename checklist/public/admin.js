@@ -114,6 +114,14 @@ async function deleteTemplate(id, name) {
   if (expanded === id) expanded = null;
   await fetchData();
 }
+async function moveTemplate(id, name, category, label) {
+  if (!confirm(`Déplacer « ${name} » vers ${label} ?\n\nElle sera alors dans les check-lists, le rapport et le choix du personnel de cette équipe.`)) return;
+  const r = await fetch(`api/templates/${encodeURIComponent(id)}`, {
+    method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ category, group: '' }),
+  });
+  if (!r.ok) { alert('Déplacement impossible.'); return; }
+  await fetchData();
+}
 async function renameTemplate(id, current) {
   const name = (prompt('Nouveau nom de la check-list :', current) || '').trim();
   if (!name || name === current) return;
@@ -165,8 +173,8 @@ function render() {
       + (tm.resetMode === 'WEEKLY_CARRY_OVER' ? dayPillsHTML(task) : '')) + '</div>').join('')}
         </div>
         <div class="addrow"><input type="text" placeholder="Nouvelle tâche…" data-add-input="${esc(tm.id)}"><button class="btn btn-red" data-add-task="${esc(tm.id)}">+ Ajouter</button></div>
-        <div style="margin-top:12px;display:flex;justify-content:space-between;gap:8px">
-          <button style="background:none;border:0;color:var(--muted);font-weight:700;font-size:.82rem;cursor:pointer;font-family:inherit" data-rename-tmpl="${esc(tm.id)}" data-name="${esc(tm.name)}">✏️ Renommer</button>
+        <div style="margin-top:12px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
+          <button style="background:none;border:0;color:var(--muted);font-weight:700;font-size:.82rem;cursor:pointer;font-family:inherit" data-rename-tmpl="${esc(tm.id)}" data-name="${esc(tm.name)}">✏️ Renommer</button><button style="background:none;border:0;color:var(--muted);font-weight:700;font-size:.82rem;cursor:pointer;font-family:inherit" data-move-tmpl="${esc(tm.id)}" data-name="${esc(tm.name)}">🧑‍🍳 Déplacer vers la Cuisine</button>
           <button class="del" data-del-tmpl="${esc(tm.id)}" data-del-name="${esc(tm.name)}">🗑 Supprimer cette check-list</button>
         </div>
       </div>` : '';
@@ -191,6 +199,7 @@ function render() {
     }
     content.querySelectorAll('[data-del-tmpl]').forEach((b) => b.addEventListener('click', () => deleteTemplate(b.dataset.delTmpl, b.dataset.delName)));
     content.querySelectorAll('[data-rename-tmpl]').forEach((b) => b.addEventListener('click', () => renameTemplate(b.dataset.renameTmpl, b.dataset.name)));
+    content.querySelectorAll('[data-move-tmpl]').forEach((b) => b.addEventListener('click', () => moveTemplate(b.dataset.moveTmpl, b.dataset.name, 'cuisine', 'la Cuisine')));
 
     content.querySelectorAll('[data-toggle]').forEach((b) => b.addEventListener('click', () => {
       expanded = expanded === b.dataset.toggle ? null : b.dataset.toggle; render();

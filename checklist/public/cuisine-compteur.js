@@ -47,11 +47,12 @@ function render() {
 }
 
 function generate() {
+  // Une ligne laissée vide n'apparaît pas dans le texte (demande de Gregoire).
   const out = lignes.map((l, i) => {
     if (l.avant === undefined) return l.texte;
     const v = content.querySelector(`input[data-i="${i}"]`).value.trim();
-    return l.avant + v + l.apres;
-  }).join('\n').trim();
+    return v ? l.avant + v + l.apres : null;
+  }).filter((x) => x !== null).join('\n').trim();
   const ta = content.querySelector('#tx-out');
   const ok = content.querySelector('#tx-ok');
   ta.value = out;

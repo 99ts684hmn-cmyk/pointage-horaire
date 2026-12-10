@@ -10,8 +10,7 @@
 // sont proportionnels à la part des tâches du jour cochées. Pour la cuisine,
 // les relevés de températures valent PART_RELEVES de ces points (quand des
 // prises sont attendues ce jour-là).
-// Série : jours d'affilée où toutes les check-lists du jour de l'équipe (hors
-// hebdo) sont terminées.
+// Série : jours d'affilée où l'équipe a fait au moins 80 % de ses points du jour.
 
 const express = require('express');
 const { db } = require('./db');
@@ -20,6 +19,7 @@ const router = express.Router();
 
 const PTS_JOUR = 100;    // points maximum par jour et par équipe
 const PART_RELEVES = 20; // dont, pour la cuisine, les relevés de températures
+const SEUIL_SERIE = 80; // série : points du jour à atteindre (80 % de PTS_JOUR)
 const PALIER = 250;      // niveau n → n+1 : PALIER × n points de plus
 // Les check-lists des responsables cuisine comptent avec les managers.
 const EQUIPES = [
@@ -102,9 +102,11 @@ function pointsParJour(e, cfg) {
 
 // En remontant depuis hier (plus aujourd'hui s'il est déjà bouclé). Les jours
 // de fermeture (réglage des relevés) sans check-list ne cassent pas la série.
-function serie(e, today, ferme) {
+// Une journée compte dès que l'équipe a fait SEUIL_SERIE % de ses points du jour
+// (Gregoire, 10/12 : « pour les jours consécutifs 80 % suffisent »).
+function serie(e, today, ferme, pts) {
   const jours = new Map(Q[e.cle].jours.all(addDays(today, -400)).map((r) => [r.d, r]));
-  const boucle = (d) => { const j = jours.get(d); return !!(j && j.n > 0 && j.ok === j.n); };
+  const boucle = (d) => (pts[d] || 0) >= SEUIL_SERIE;
   let n = boucle(today) ? 1 : 0;
   let d = addDays(today, -1);
   for (let i = 0; i < 400; i++, d = addDays(d, -1)) {
@@ -140,7 +142,7 @@ router.get('/api/jeu', (req, res) => {
         total += p;
         if (d >= lundi) semaine += p;
       }
-      return { cle: e.cle, nom: e.nom, points: total, ...niveau(total), semaine, aujourdhui: jours[today] || 0, serie: serie(e, today, ferme) };
+      return { cle: e.cle, nom: e.nom, points: total, ...niveau(total), semaine, aujourdhui: jours[today] || 0, serie: serie(e, today, ferme, jours) };
     }),
     ptsJour: PTS_JOUR,
     partReleves: PART_RELEVES,

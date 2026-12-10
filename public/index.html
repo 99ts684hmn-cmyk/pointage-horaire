@@ -302,7 +302,7 @@
         box.innerHTML = '<div class="equipes">' + (jeu.equipes || []).map(function (e) {
             var pct = Math.max(6, Math.round((e.points - e.de) / (e.a - e.de) * 100));
             return '<div class="eq eq-' + e.cle + '"><div class="eq-h"><b>' + esc(e.nom) + '</b></div>'
-              + '<div class="eq-lvl"><span>Niv. ' + e.niveau + '</span><span class="eq-serie' + (e.serie ? ' on' : '') + '" title="Jours d’affilée avec toutes les check-lists ' + esc(e.nom.toLowerCase()) + ' terminées">' + L('flame') + e.serie + '</span></div>'
+              + '<div class="eq-lvl"><span>Niv. ' + e.niveau + '</span><span class="eq-serie' + (e.serie ? ' on' : '') + '" title="Jours d’affilée avec au moins 80 % des tâches ' + esc(e.nom.toLowerCase()) + ' faites">' + L('flame') + e.serie + '</span></div>'
               + '<div class="jeu-bar"><i style="width:' + pct + '%"></i></div>'
               + '<div class="eq-pts"><b>' + e.aujourdhui + '/' + jeu.ptsJour + ' pts</b><br>aujourd’hui</div></div>';
           }).join('') + '</div>'

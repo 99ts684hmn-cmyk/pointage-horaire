@@ -38,8 +38,9 @@ function businessToday() { const t = todayParis(); return hourParis() < RESET_HO
 // Check-lists FACULTATIVES (Gregoire, 10/12) : les check-lists hebdo et le
 // « Ménage à faire pendant le service » ne comptent ni dans les points, ni dans
 // la série, ni dans les missions. Repérées par leur type d'origine ou leur nom.
-const FACULTATIVE = `(t.type IN ('HEBDOMADAIRE', 'MANAGER_HEBDO', 'MENAGE_HEBDO')
-  OR lower(t.name) LIKE '%hebdo%' OR lower(t.name) LIKE '%pdt service%'
+// Gestion du service (managers, midi et soir) : facultative aussi (Gregoire, 10/12).
+const FACULTATIVE = `(t.type IN ('HEBDOMADAIRE', 'MANAGER_HEBDO', 'MENAGE_HEBDO', 'GESTION_SERVICE_MIDI', 'GESTION_SERVICE_SOIR')
+  OR lower(t.name) LIKE '%hebdo%' OR lower(t.name) LIKE '%gestion du service%' OR lower(t.name) LIKE '%pdt service%'
   OR lower(t.name) LIKE '%pendant service%' OR lower(t.name) LIKE '%pendant le service%')`;
 const qFacultatives = db.prepare(`SELECT t.id FROM templates t WHERE ${FACULTATIVE}`);
 

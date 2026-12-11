@@ -47,6 +47,9 @@
     .tile .accent{position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--gold)}
     .badge{display:inline-flex;align-items:center;gap:5px;font-size:.72rem;font-weight:700;letter-spacing:0;
       text-transform:none;color:var(--gold-dark);background:#F1EFFA;border-radius:999px;padding:3px 9px;width:max-content}
+    /* Check-list à heure passée et pas terminée : rouge, en haut. */
+    #boxes-host .menage-box.retard{border-color:#D93636 !important}
+    #boxes-host .tag-retard{display:inline-block;background:#D93636;color:#fff;border-radius:999px;padding:2px 8px;font-size:.72rem;font-weight:800;margin-right:2px}
   </style>
   <link rel="stylesheet" href="/missions.css?v=2">
   <script src="/icones.js?v=1" defer></script>
@@ -84,15 +87,19 @@
   </main>
 
   <script>
-    // Cartouches : check-lists manager du service en cours + hebdo.
-    // Le service d'une check-list se lit dans son type ou son nom, comme sur la page
-    // des check-lists : « Midi » / « Matin » → midi, « Soir » → soir, « Hebdo » → hebdo.
+    // Cartouches : check-lists manager.
+    // 1) Check-lists « à heure » : une heure dans le titre (ex. « Manager 10:30 », « 11h40 »).
+    //    Affichées de 15 min avant à 20 min après cette heure. Passé ce délai, si elle
+    //    n'est pas terminée, elle reste affichée EN HAUT (« en retard ») jusqu'à la fin du jour.
+    // 2) Les autres : celles du service en cours (« Midi » / « Matin » → midi, « Soir » → soir),
+    //    puis l'hebdo, comme avant.
     window.CL_API_BASE = '/checklist/';
     window.CL_FROM = 'managers';
     window.CL_CATEGORY = 'manager';
     window.CL_BOX_CSS = true;
     (function () {
-      var SLOTS = 6; // check-lists de service affichées au plus
+      var AVANT = 15, APRES = 20; // minutes
+      var SLOTS = 12;             // cartouches affichés au plus
       function svcOf(s) {
         var t = ((s.templateType || '') + ' ' + (s.templateName || '')).toUpperCase();
         if (t.indexOf('HEBDO') >= 0) return 'hebdo';
@@ -100,23 +107,66 @@
         if (t.indexOf('SOIR') >= 0) return 'soir';
         return 'autre';
       }
-      var icon = function (s) { return (s && s.templateIcon) || '👔'; };
+      // Heure écrite dans le titre → minutes depuis minuit (null si aucune).
+      // Formats acceptés : 10:30, 10h30, 10h, 10H30, 9:05.
+      function heureOf(s) {
+        var m = /(?:^|[^\d])([01]?\d|2[0-3])\s*(?::|h|H)\s*([0-5]\d)?(?!\d)/.exec(s.templateName || '');
+        if (!m) return null;
+        return parseInt(m[1], 10) * 60 + (m[2] ? parseInt(m[2], 10) : 0);
+      }
+      function fmt(min) { return String(Math.floor(min / 60)).padStart(2, '0') + ':' + String(min % 60).padStart(2, '0'); }
+      function isDone(s) { return s.status === 'TERMINE' || (s.totalTasks > 0 && s.doneTasks >= s.totalTasks); }
+      // Minutes depuis minuit ; avant 2h on reste sur la journée de service de la veille.
+      function nowMin() {
+        var d = new Date(), m = d.getHours() * 60 + d.getMinutes();
+        return d.getHours() < 2 ? m + 24 * 60 : m;
+      }
+      var etat = {}; // id de session → 'retard' | 'heure'
+      var cache = { all: null, list: [] };
+      function ordered(all) {
+        if (cache.all === all) return cache.list;
+        var now = nowMin(), svc = svcNow();
+        var retard = [], heure = [], service = [], hebdo = [];
+        etat = {};
+        all.forEach(function (s) {
+          var h = heureOf(s);
+          if (h !== null) {
+            if (now > h + APRES) { if (!isDone(s)) { retard.push([h, s]); etat[s.id] = 'retard'; } }
+            else if (now >= h - AVANT) { heure.push([h, s]); etat[s.id] = 'heure'; }
+            return;
+          }
+          var v = svcOf(s);
+          if (v === 'hebdo') hebdo.push(s);
+          else if (v === svc) service.push(s);
+        });
+        var byH = function (a, b) { return a[0] - b[0]; };
+        var pick = function (x) { return x[1]; };
+        cache = { all: all, list: retard.sort(byH).map(pick).concat(heure.sort(byH).map(pick), service, hebdo.slice(0, 1)) };
+        return cache.list;
+      }
+      function svcNow() { var h = new Date().getHours(); return (h >= 8 && h < 17) ? 'midi' : 'soir'; }
+      var icon = function (s) {
+        var ic = (s && s.templateIcon) || '👔';
+        if (s && etat[s.id] === 'retard') return '<span class="tag-retard">⏰ En retard</span> ' + ic;
+        return ic;
+      };
       window.CL_BOXES = function () {
-        var h = new Date().getHours();
-        var svc = (h >= 8 && h < 17) ? 'midi' : 'soir';
+        var svc = svcNow();
         var el = document.getElementById('boxes-title');
         if (el) el.textContent = svc === 'midi' ? '🌞 Check-lists manager — service du midi' : '🌙 Check-lists manager — service du soir';
         var list = [];
         for (var i = 0; i < SLOTS; i++) {
           (function (n) {
-            list.push({ id: 'box-svc-' + n, icon: icon, lines: 3, pick: function (all) { return all.filter(function (x) { return svcOf(x) === svc; })[n]; } });
+            list.push({ id: 'box-' + n, icon: icon, lines: 3, pick: function (all) { return ordered(all)[n]; } });
           })(i);
         }
-        list.push({ id: 'box-hebdo', icon: icon, lines: 3, pick: function (all) { return all.filter(function (x) { return svcOf(x) === 'hebdo'; })[0]; } });
         return list;
       };
-      // Message quand aucune check-list n'est affichée.
+      // Cartouche en retard : bordure rouge. Message quand aucune check-list n'est affichée.
       document.addEventListener('boxes-rendered', function () {
+        document.querySelectorAll('#boxes-host .menage-box').forEach(function (b) {
+          b.classList.toggle('retard', !!b.querySelector('.tag-retard'));
+        });
         var shown = document.querySelectorAll('#boxes-host .menage-box:not([hidden])').length;
         document.getElementById('boxes-none').hidden = shown > 0;
       });

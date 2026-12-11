@@ -14,7 +14,7 @@
     || (path === '/checklist/session.html' && /from=(cuisine|resp)/.test(q))
     || (path === '/checklist/rapports.html' && /scope=cuisine/.test(q))
     || path === '/responsable-cuisine.html';
-  const salleCtx = !cuisineCtx && (is('/salle.html', '/pointage.html', '/admin.html', '/manager-salle.html')
+  const salleCtx = !cuisineCtx && (is('/salle.html', '/pointage.html', '/admin.html', '/manager-salle.html', '/gestion-service.html')
     || path.startsWith('/checklist/'));
   const section = cuisineCtx ? 'cuisine' : salleCtx ? 'salle' : 'accueil';
 
@@ -32,7 +32,7 @@
       { icon: '🛎️', label: 'Salle', href: '/salle.html', active: (p) => p === '/salle.html' },
       { icon: '🕒', label: 'Planning', href: '/pointage.html', active: (p) => p === '/pointage.html' },
       { icon: '✅', label: 'Check-lists', href: '/checklist/', active: (p) => is('/checklist/', '/checklist/index.html', '/checklist/session.html') && !/tab=manager/.test(q) },
-      { icon: '👔', label: 'Managers', href: '/manager-salle.html', active: (p) => (p === '/checklist/index.html' && /tab=manager/.test(q)) || p === '/manager-salle.html' || p === '/checklist/rapports.html' },
+      { icon: '👔', label: 'Managers', href: '/manager-salle.html', active: (p) => (p === '/checklist/index.html' && /tab=manager/.test(q)) || p === '/manager-salle.html' || p === '/gestion-service.html' || p === '/checklist/rapports.html' },
       { icon: '⚙️', label: 'Admin', href: '/admin.html', active: (p) => p === '/admin.html' || p === '/checklist/admin.html' },
     ],
     cuisine: [

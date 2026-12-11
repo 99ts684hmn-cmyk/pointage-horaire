@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Bœuf &amp; Cow — Gestion du service</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=9">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=9">
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{
+      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+      background:var(--bg,#F6F5FB); color:var(--dark,#1E1A3A); min-height:100vh;
+      display:flex; flex-direction:column; align-items:center;
+      padding:max(28px,env(safe-area-inset-top)) 20px 48px;
+    }
+    .top{width:100%;max-width:720px;display:flex;align-items:center;gap:14px;margin:4px 0 18px}
+    .top a.back{color:var(--gold-dark,#4532C4);text-decoration:none;font-weight:700;font-size:.95rem;white-space:nowrap}
+    .top h1{font-size:1.1rem;font-weight:700;color:var(--dark,#1E1A3A)}
+    .note{width:100%;max-width:720px;background:var(--card,#fff);border:2px solid var(--card-border,#E6E3F2);
+      border-radius:20px;padding:18px 18px 8px}
+    .note p.intro{font-size:.88rem;color:var(--muted,#77728F);margin:0 0 10px;line-height:1.4}
+    .note ol{list-style:none;counter-reset:pt}
+    .note li{counter-increment:pt;display:flex;gap:12px;align-items:flex-start;
+      padding:11px 0;border-top:1px solid var(--card-border,#E6E3F2);font-size:1rem;line-height:1.4}
+    .note li:first-child{border-top:0}
+    .note li::before{content:counter(pt);flex:0 0 26px;height:26px;border-radius:50%;
+      background:var(--surface-2,#F1EFFA);color:var(--gold-dark,#4532C4);font-weight:800;font-size:.8rem;
+      display:flex;align-items:center;justify-content:center;margin-top:-1px}
+  </style>
+  <link rel="stylesheet" href="/missions.css?v=2">
+  <script src="/icones.js?v=1" defer></script>
+</head>
+<body>
+  <div class="top">
+    <a class="back" href="/manager-salle.html">← Managers</a>
+    <h1>Gestion du service</h1>
+  </div>
+
+  <!-- Note en lecture seule (rien à cocher), reprise des check-lists manager
+       « Gestion du service » midi et soir (mêmes points), supprimées ensuite. -->
+  <section class="note">
+    <p class="intro">Les points à garder en tête pendant tout le service, midi et soir.</p>
+    <ol>
+      <li>Accueil sourire et sympathie</li>
+      <li>Booster la cuisine</li>
+      <li>Collègues actifs</li>
+      <li>Suggestions proposées</li>
+      <li>Points réguliers chef de rang : réclame, timing de leur table</li>
+      <li>Longueurs de service : point cuisine, rassurer client</li>
+      <li>Communication cuisine : forte affluence / grande table / client pressé / modif plat</li>
+      <li>Suivi de TOUS les clients et actions correctives</li>
+      <li>Faire encaissements, interroger les clients</li>
+      <li>Vérifier ce qui sort</li>
+      <li>Table en assis / partis</li>
+      <li>Fermer les créneaux</li>
+      <li>Checker les réservations (qui tombent et en retard)</li>
+      <li>Faire du relationnel client +++</li>
+      <li>Vérifier la propreté des toilettes</li>
+    </ol>
+  </section>
+
+  <script src="/tabbar.js?v=9"></script>
+</body>
+</html>

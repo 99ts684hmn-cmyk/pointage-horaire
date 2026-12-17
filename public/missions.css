@@ -204,15 +204,15 @@ svg.lu.emo { margin: 0 .08em; }
    d'origine ; l'administration des plannings (admin.html, /cuisine/) ne
    charge pas ce fichier. */
 #planning-view-panel, #cuisine-planning {
-  --bg: #f4f0e8; --bg-soft: #efe9dd; --card: #fff; --card-border: #e8e2d9; --border: #e8e2d9;
-  --dark: #1f2120; --text: #1f2120; --muted: #5a5550;
-  --primary: #bf272d; --primary-dark: #9e1f24; --gold: #c59d5f; --cream: #fff8f0;
-  --green: #2f7d4f; --green-dark: #246340; --radius: 16px; --shadow: 0 8px 22px rgba(31, 33, 32, 0.10);
+  --bg: #F3F9F5; --bg-soft: #E5F2EA; --card: #fff; --card-border: #DCEBE2; --border: #DCEBE2;
+  --dark: #0F2A1F; --text: #0F2A1F; --muted: #5E7A6C;
+  --primary: #13875F; --primary-dark: #0B6646; --gold: #13875F; --cream: #FFFFFF;
+  --green: #2DB87C; --green-dark: #13875F; --radius: 16px; --shadow: 0 8px 22px rgba(15, 42, 31, 0.10);
   font-family: "Hanken Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   font-weight: normal;
 }
-#planning-view-panel, #cuisine-planning { color: #1f2120; }
-#planning-view-panel { --gold-dark: #a9853f; --red: #c0392b; --orange: #c0392b; }
-#cuisine-planning { --gold-dark: #8a6b32; --red: #bf272d; }
+#planning-view-panel, #cuisine-planning { color: #0F2A1F; }
+#planning-view-panel { --gold-dark: #0B6646; --red: #c0392b; --orange: #c0392b; }
+#cuisine-planning { --gold-dark: #0B6646; --red: #13875F; }
 #planning-view-panel :is(h1, h2, h3), #cuisine-planning :is(h1, h2, h3) { font-family: inherit; }
 .eq-pts b { color: var(--dark); font-weight: 800; }

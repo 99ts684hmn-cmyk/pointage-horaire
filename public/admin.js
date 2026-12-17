@@ -1553,7 +1553,7 @@ $('pdf-nohours-btn').addEventListener('click', () => {
   const doc = ifr.contentWindow.document;
   doc.open();
   doc.write(`<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>${title}</title>`
-    + '<link rel="stylesheet" href="styles.css?v=2">'
+    + '<link rel="stylesheet" href="styles.css?v=3">'
     + '<style>'
     + '@page{size:A4 landscape;margin:8mm}'
     + 'html,body{margin:0;padding:0;background:#fff}'

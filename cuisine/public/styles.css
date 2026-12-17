@@ -2,24 +2,23 @@
   /* Force le rendu en mode clair : évite que le mode sombre d'iOS/Safari
      rende les champs et textes illisibles (sombre sur sombre). */
   color-scheme: light;
-  /* Identité visuelle Boeuf & Cow (extraite du site) :
-     rouge #bf272d, or #c59d5f, anthracite #1f2120/#0e110d, crème #fff8f0. */
-  --bg: #f4f0e8;
-  --bg-soft: #efe9dd;
+  /* Identité visuelle : palette verte « Basilic » (17/12/2026, avant rouge/or Bœuf & Cow). */
+  --bg: #F3F9F5;
+  --bg-soft: #E5F2EA;
   --card: #ffffff;
-  --text: #1f2120;
-  --muted: #5a5550;
-  --border: #e8e2d9;
-  --primary: #bf272d;
-  --primary-dark: #9e1f24;
-  --gold: #c59d5f;
-  --gold-dark: #a9853f;
-  --cream: #fff8f0;
-  --green: #2f7d4f;
-  --green-dark: #246340;
+  --text: #0F2A1F;
+  --muted: #5E7A6C;
+  --border: #DCEBE2;
+  --primary: #13875F;
+  --primary-dark: #0B6646;
+  --gold: #13875F;
+  --gold-dark: #0B6646;
+  --cream: #FFFFFF;
+  --green: #2DB87C;
+  --green-dark: #13875F;
   --orange: #c0392b;
   --red: #c0392b;
-  --shadow: 0 8px 22px rgba(31, 33, 32, 0.10);
+  --shadow: 0 8px 22px rgba(15, 42, 31, 0.10);
   --radius: 16px;
 }
 
@@ -48,7 +47,7 @@ body {
 .topbar .brand-name .amp { color: var(--gold); font-weight: 700; }
 .topbar .brand-tag {
   color: var(--gold-dark); font-weight: 600; font-size: .8rem; text-transform: uppercase;
-  letter-spacing: .08em; padding-left: 12px; border-left: 1px solid rgba(31,33,32,.2);
+  letter-spacing: .08em; padding-left: 12px; border-left: 1px solid rgba(15,42,31,.2);
 }
 .topbar a { color: var(--muted); text-decoration: none; font-size: .9rem; }
 .topbar a:hover { color: var(--gold-dark); }
@@ -83,7 +82,7 @@ body {
 .emp-card:active { transform: translateY(0); }
 .emp-card .avatar {
   width: 34px; height: 34px; border-radius: 50%;
-  background: #f6efe2; color: var(--gold-dark);
+  background: #E5F2EA; color: var(--gold-dark);
   display: flex; align-items: center; justify-content: center;
   font-weight: 700; font-size: .85rem; margin-bottom: 8px;
 }
@@ -141,10 +140,10 @@ body {
 }
 .svc-tab:hover { border-color: var(--gold); }
 .svc-tab:active { transform: translateY(1px); }
-.svc-tab.active { background: var(--gold, #bf272d); border-color: transparent; color: #fff; }
+.svc-tab.active { background: var(--gold, #13875F); border-color: transparent; color: #fff; }
 .svc-count {
   display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px;
-  padding: 0 6px; border-radius: 11px; background: rgba(31,33,32,.08); font-size: .85rem;
+  padding: 0 6px; border-radius: 11px; background: rgba(15,42,31,.08); font-size: .85rem;
 }
 .svc-tab.active .svc-count { background: rgba(255,255,255,.25); }
 
@@ -222,10 +221,10 @@ td.num { font-variant-numeric: tabular-nums; }
 /* Colonnes des jours toutes identiques ; nom et Total à part. */
 .planning .pl-day-head { width: 82px; }
 .planning thead th:last-child { width: 48px; }
-.planning thead th { background: #1f2120; color: var(--cream); font-weight: 600; text-transform: none; letter-spacing: 0; }
+.planning thead th { background: #0F2A1F; color: var(--cream); font-weight: 600; text-transform: none; letter-spacing: 0; }
 .planning .pl-name { width: 80px; text-align: left; font-weight: 600; background: #faf3e8; }
 /* Rangées salariés : séparateurs horizontaux noirs sur toute la largeur (jusqu'à Total). */
-.planning tbody tr.pl-emp-row > td { border-top-color: #1f2120; border-bottom-color: #1f2120; }
+.planning tbody tr.pl-emp-row > td { border-top-color: #0F2A1F; border-bottom-color: #0F2A1F; }
 .pl-name-inner { display: flex; align-items: center; justify-content: space-between; gap: 5px; }
 .pl-name-txt { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pl-demi-count {
@@ -245,7 +244,7 @@ td.num { font-variant-numeric: tabular-nums; }
 .planning.pl-main col.c-total { width: 62px; }
 .planning.pl-main col.c-info { width: 170px; }
 .planning.pl-main thead th.pl-info-head { text-align: left; }
-.planning.pl-main thead th.pl-name { background: #1f2120; color: var(--cream); }
+.planning.pl-main thead th.pl-name { background: #0F2A1F; color: var(--cream); }
 /* Colonne « Infos » : note libre par salarié et par semaine, éditable au clic. */
 .planning td.pl-info { text-align: left; white-space: normal; word-break: break-word;
   font-weight: 400; font-size: .78rem; line-height: 1.25; cursor: pointer; color: var(--text); background: #fff; }
@@ -287,7 +286,7 @@ td.num { font-variant-numeric: tabular-nums; }
 .lg-cp { background: #f5b700; } .lg-ec { background: #ec4899; }
 .lg-fe { background: #d11; }
 .recap { border-collapse: collapse; table-layout: fixed; }
-.recap th { background: #1f2120; color: var(--cream); padding: 6px 2px; text-align: center; font-weight: 600; font-size: .8rem; border: 1px solid var(--border); width: 110px; }
+.recap th { background: #0F2A1F; color: var(--cream); padding: 6px 2px; text-align: center; font-weight: 600; font-size: .8rem; border: 1px solid var(--border); width: 110px; }
 .recap td { border: 1px solid var(--border); height: 26px; padding: 0 var(--rc-pr, 18px) 0 var(--rc-pl, 7px); position: relative; vertical-align: middle; white-space: nowrap; font-size: .8rem; }
 .recap td.rc-empty { background: #f4f3ef; }
 .recap .rc-num { font-weight: 700; }
@@ -319,7 +318,7 @@ td.num { font-variant-numeric: tabular-nums; }
 .pl-extra-txt { font-weight: 600; color: #5a4500; white-space: pre-wrap; }
 .toast {
   position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
-  background: #1f2120; color: #fff8f0; padding: 11px 18px; border-radius: 10px;
+  background: #0F2A1F; color: #FFFFFF; padding: 11px 18px; border-radius: 10px;
   font-weight: 600; opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 200;
 }
 .toast.show { opacity: 1; }
@@ -329,7 +328,7 @@ td.num { font-variant-numeric: tabular-nums; }
 /* Échange : « E » à gauche quand on travaille un jour de repos. */
 .pl-exchange {
   position: absolute; left: 1px; top: 50%; transform: translateY(-50%); z-index: 2;
-  font-size: .52rem; font-weight: 800; line-height: 1; color: #1f2120;
+  font-size: .52rem; font-weight: 800; line-height: 1; color: #0F2A1F;
   background: rgba(255,255,255,.85); border: 1px solid rgba(0,0,0,.25);
   border-radius: 3px; padding: 1px 2px;
 }
@@ -449,8 +448,8 @@ td.num { font-variant-numeric: tabular-nums; }
    hauteur ni faire passer les heures à la ligne. */
 .pl-c {
   position: absolute; right: 1px; top: 50%; transform: translateY(-50%); z-index: 2;
-  background: #fff; border: 1px solid #1f2120;
-  border-radius: 3px; color: #1f2120; font-size: .58rem; font-weight: 800;
+  background: #fff; border: 1px solid #0F2A1F;
+  border-radius: 3px; color: #0F2A1F; font-size: .58rem; font-weight: 800;
   line-height: 1; padding: 1px 3px;
 }
 .pl-poste { display: block; font-size: .6rem; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; opacity: .9; line-height: 1.15; }
@@ -562,7 +561,7 @@ td.num { font-variant-numeric: tabular-nums; }
 .te-state.te-dirty { color: #9a3412; background: #ffedd5; }
 .te-table { margin: 0 auto; }
 .te-table thead th { padding: 6px 3px; }
-.te-table thead th.pl-name { background: #1f2120; color: var(--cream); }
+.te-table thead th.pl-name { background: #0F2A1F; color: var(--cream); }
 .te-table .pl-svc-row td { text-align: center; vertical-align: top; }
 .te-table .te-auto { color: var(--muted); font-weight: 600; }
 .te-warn { font-size: .58rem; font-weight: 700; color: #b45309; line-height: 1.15; white-space: normal; }

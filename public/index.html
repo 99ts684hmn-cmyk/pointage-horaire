@@ -13,11 +13,11 @@
   <meta name="apple-mobile-web-app-title" content="Bœuf & Cow">
   <style>
     :root{
-      --bg:#F6F5FB;
-      --gold:#5B47E0; --gold-dark:#4532C4;
-      --primary:#5B47E0; --primary-dark:#4532C4;
-      --dark:#1E1A3A; --muted:#77728F;
-      --card:#fff; --card-border:#E6E3F2;
+      --bg:#F3F9F5;
+      --gold:#13875F; --gold-dark:#0B6646;
+      --primary:#13875F; --primary-dark:#0B6646;
+      --dark:#0F2A1F; --muted:#5E7A6C;
+      --card:#fff; --card-border:#DCEBE2;
     }
     *{box-sizing:border-box;margin:0;padding:0}
     body{
@@ -29,9 +29,9 @@
     }
     /* Bandeau compact : petit logo + nom + sous-titre sur une ligne (gain de place). */
     .hero{width:100%;max-width:720px;display:flex;align-items:center;gap:14px;text-align:left;margin:0 0 18px;
-      background:#fff;border:1px solid rgba(91,71,224,.35);border-radius:14px;padding:10px 14px;
-      box-shadow:0 4px 14px rgba(30,26,58,.06)}
-    .hero img{width:44px;height:44px;border-radius:11px;box-shadow:0 3px 10px rgba(30,26,58,.18);flex:0 0 auto}
+      background:#fff;border:1px solid rgba(19,135,95,.35);border-radius:14px;padding:10px 14px;
+      box-shadow:0 4px 14px rgba(15,42,31,.06)}
+    .hero img{width:44px;height:44px;border-radius:11px;box-shadow:0 3px 10px rgba(15,42,31,.18);flex:0 0 auto}
     .hero h1{font-size:.95rem;font-weight:700;letter-spacing:0;text-transform:none;color:var(--gold-dark);margin:0;line-height:1.2}
     .hero p{color:var(--muted);font-size:.8rem;margin:2px 0 0}
     .hero .ht{display:flex;flex-direction:column;min-width:0}
@@ -65,8 +65,8 @@
       text-transform:none; letter-spacing:0;
       padding:3px 9px; border-radius:999px;
     }
-    .badge.lock{background:rgba(91,71,224,.14);color:var(--gold-dark);border:1px solid rgba(91,71,224,.5)}
-    .badge.soon{background:rgba(30,26,58,.05);color:var(--muted);border:1px solid var(--card-border)}
+    .badge.lock{background:rgba(19,135,95,.14);color:var(--gold-dark);border:1px solid rgba(19,135,95,.5)}
+    .badge.soon{background:rgba(15,42,31,.05);color:var(--muted);border:1px solid var(--card-border)}
 
     .tile.disabled{cursor:not-allowed;opacity:.62}
     .tile.disabled:hover{transform:none;border-color:var(--card-border)}
@@ -81,8 +81,8 @@
       border-radius:18px;padding:16px 18px;
     }
     .bday-today{
-      background:linear-gradient(135deg,rgba(91,71,224,.10),rgba(91,71,224,.14));
-      border:2px solid rgba(91,71,224,.55);
+      background:linear-gradient(135deg,rgba(19,135,95,.10),rgba(19,135,95,.14));
+      border:2px solid rgba(19,135,95,.55);
     }
     .bday-title{display:flex;align-items:center;gap:8px;font-size:.78rem;font-weight:700;
       text-transform:none;letter-spacing:0;color:var(--gold-dark);margin-bottom:8px}
@@ -114,8 +114,8 @@
     .notif-banner .nb-go{font:inherit;font-weight:800;border:0;border-radius:10px;padding:10px 14px;background:var(--gold);color:var(--on-accent,#fff);cursor:pointer}
     .notif-banner .nb-x{position:absolute;top:4px;right:6px;border:0;background:none;font-size:1.3rem;color:var(--muted);cursor:pointer;padding:4px 8px}
   </style>
-  <link rel="stylesheet" href="/missions.css?v=2">
-  <script src="/icones.js?v=1" defer></script>
+  <link rel="stylesheet" href="/missions.css?v=3">
+  <script src="/icones.js?v=3" defer></script>
 </head>
 <body>
   <div class="hero">
@@ -323,6 +323,6 @@
       });
     })();
   </script>
-  <script src="/tabbar.js?v=8"></script>
+  <script src="/tabbar.js?v=9"></script>
 </body>
 </html>

@@ -8,8 +8,8 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <style>
     :root{
-      --bg:#F6F5FB; --gold:#5B47E0; --gold-dark:#4532C4; --primary:#5B47E0;
-      --dark:#1E1A3A; --muted:#77728F; --card:#fff; --border:#E6E3F2;
+      --bg:#F3F9F5; --gold:#13875F; --gold-dark:#0B6646; --primary:#13875F;
+      --dark:#0F2A1F; --muted:#5E7A6C; --card:#fff; --border:#DCEBE2;
     }
     *{box-sizing:border-box}
     [hidden]{display:none !important}
@@ -48,25 +48,25 @@
     select:focus, input:focus{outline:2px solid var(--gold); outline-offset:0; border-color:var(--gold)}
     .btn{border:0; border-radius:11px; padding:12px 16px; font-weight:800; font-size:.95rem; font-family:inherit; cursor:pointer; min-height:46px; white-space:nowrap}
     .btn:disabled{opacity:.5; cursor:default}
-    .btn-gold{background:var(--gold); color:#1E1A3A}
+    .btn-gold{background:var(--gold); color:#0F2A1F}
     .btn-red{background:var(--primary); color:#fff}
-    .btn-grey{background:#F1EFFA; color:var(--dark)}
+    .btn-grey{background:#E5F2EA; color:var(--dark)}
     .msg{min-height:1.3em; margin-top:8px; font-size:.88rem; font-weight:700; color:#1e7a45}
     .msg.err{color:var(--primary)}
     .period{font-size:.85rem; color:var(--muted); margin:-6px 0 10px}
     .tw{overflow-x:auto; -webkit-overflow-scrolling:touch; border:1.5px solid var(--border); border-radius:12px}
     table{border-collapse:collapse; width:100%; min-width:520px; font-size:.93rem}
     th, td{padding:10px 8px; text-align:center; border-bottom:1px solid var(--border)}
-    thead th{background:#F1EFFA; font-size:.72rem; font-weight:900; letter-spacing:0; text-transform:none; color:var(--gold-dark); line-height:1.25}
+    thead th{background:#E5F2EA; font-size:.72rem; font-weight:900; letter-spacing:0; text-transform:none; color:var(--gold-dark); line-height:1.25}
     th:first-child, td:first-child{text-align:left; padding-left:12px; font-weight:800; position:sticky; left:0; background:#fff; z-index:1}
-    thead th:first-child{background:#F1EFFA}
+    thead th:first-child{background:#E5F2EA}
     tbody tr:last-child td{border-bottom:0}
     td.n{font-weight:800; font-size:1.05rem}
-    td.n.z{color:#A9A4C2; font-weight:600}
-    td.n.z.c{color:#A9A4C2}
+    td.n.z{color:#9DB5A8; font-weight:600}
+    td.n.z.c{color:#9DB5A8}
     td.d{color:var(--muted); white-space:nowrap}
-    tfoot td{background:#F1EFFA; font-weight:900; border-top:2px solid var(--border); border-bottom:0}
-    tfoot td:first-child{background:#F1EFFA}
+    tfoot td{background:#E5F2EA; font-weight:900; border-top:2px solid var(--border); border-bottom:0}
+    tfoot td:first-child{background:#E5F2EA}
     /* Téléphone : le tableau tient en entier dans la largeur de l'écran */
     @media (max-width:640px){
       .card{padding:14px 12px}
@@ -83,9 +83,9 @@
     /* Le bouton occupe toute la case : zone de toucher d'au moins 44 px de haut sur téléphone */
     td.n.c{padding:0}
     td.n .cell{display:block; width:100%; min-height:44px; border:0; background:transparent; font:inherit; color:inherit; cursor:pointer;
-      padding:10px 2px; margin:0; border-radius:0; -webkit-tap-highlight-color:rgba(91,71,224,.25); touch-action:manipulation}
+      padding:10px 2px; margin:0; border-radius:0; -webkit-tap-highlight-color:rgba(19,135,95,.25); touch-action:manipulation}
     td.n .cell:active{background:#f0e6d2}
-    td.n .cell:hover, td.n .cell:focus-visible{background:#F1EFFA; outline:0}
+    td.n .cell:hover, td.n .cell:focus-visible{background:#E5F2EA; outline:0}
     .tip{font-size:.8rem; color:var(--muted); margin:8px 2px 0}
     /* Fenêtre de saisie rapide : croix en haut à gauche, Enregistrer en bas à droite */
     .ov{position:fixed; inset:0; background:rgba(0,0,0,.55); display:none; align-items:center; justify-content:center; padding:16px; z-index:60}
@@ -96,14 +96,14 @@
       .ov{align-items:flex-start; padding-top:calc(env(safe-area-inset-top, 0px) + 14px)}
     }
     .qm{position:relative; background:#fff; border-radius:16px; width:100%; max-width:380px; padding:18px 18px 16px; box-shadow:0 8px 28px rgba(0,0,0,.25)}
-    .qm .qx{position:absolute; top:10px; left:10px; width:36px; height:36px; border:0; border-radius:50%; background:#F1EFFA; color:var(--dark);
+    .qm .qx{position:absolute; top:10px; left:10px; width:36px; height:36px; border:0; border-radius:50%; background:#E5F2EA; color:var(--dark);
       font-size:1.05rem; font-weight:800; line-height:1; cursor:pointer; font-family:inherit}
     .qm h3{margin:2px 0 2px 46px; font-size:1.1rem; font-weight:800; line-height:1.25}
     .qm .qsub{margin:0 0 14px 46px; font-size:.85rem; color:var(--muted)}
     .qm .choice{display:grid; grid-template-columns:1fr 1fr; gap:10px}
     .qm .choice button{border:2px solid var(--border); background:#fff; border-radius:12px; padding:16px 8px; font:inherit; font-weight:800; font-size:1.05rem;
       color:var(--dark); cursor:pointer}
-    .qm .choice button.on{border-color:var(--gold-dark); background:#F1EFFA}
+    .qm .choice button.on{border-color:var(--gold-dark); background:#E5F2EA}
     .qm .qtimes{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px}
     .qm .qtimes > div{min-width:0}
     .qm .qmsg{min-height:1.3em; margin-top:10px; font-size:.86rem; font-weight:700; color:var(--primary)}
@@ -115,20 +115,20 @@
     .entry:last-child{border-bottom:0}
     .entry .ed{color:var(--muted); white-space:nowrap; flex:0 0 auto; min-width:74px}
     .entry .en{flex:1; min-width:0}
-    .entry .x{flex:0 0 auto; border:0; background:#F1EFFA; color:var(--dark); border-radius:50%; width:32px; height:32px; font-weight:800; cursor:pointer; font-family:inherit}
+    .entry .x{flex:0 0 auto; border:0; background:#E5F2EA; color:var(--dark); border-radius:50%; width:32px; height:32px; font-weight:800; cursor:pointer; font-family:inherit}
     .entry .yes{flex:0 0 auto; border:0; background:var(--primary); color:#fff; border-radius:9px; padding:7px 10px; font-weight:800; cursor:pointer; font-family:inherit; font-size:.82rem}
-    .entry .no{flex:0 0 auto; border:0; background:#F1EFFA; color:var(--dark); border-radius:9px; padding:7px 10px; font-weight:800; cursor:pointer; font-family:inherit; font-size:.82rem}
+    .entry .no{flex:0 0 auto; border:0; background:#E5F2EA; color:var(--dark); border-radius:9px; padding:7px 10px; font-weight:800; cursor:pointer; font-family:inherit; font-size:.82rem}
     .raz{display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:14px}
     .raz .hint{font-size:.82rem; color:var(--muted); flex:1 1 200px}
     .confirm{margin-top:14px; padding:12px; border:2px solid #E04668; border-radius:12px; background:#fdf1ef}
-    .confirm .q{font-weight:800; color:#4532C4; line-height:1.4}
+    .confirm .q{font-weight:800; color:#0B6646; line-height:1.4}
     .confirm .row{display:flex; gap:8px; flex-wrap:wrap; margin-top:10px}
     .arch{border:1.5px solid var(--border); border-radius:12px; padding:2px 12px; margin:0 0 10px; background:#fff}
     .arch summary{color:var(--dark)}
     .arch .tw{margin:6px 0 12px}
   </style>
-  <link rel="stylesheet" href="/missions.css?v=2">
-  <script src="/icones.js?v=1" defer></script>
+  <link rel="stylesheet" href="/missions.css?v=3">
+  <script src="/icones.js?v=3" defer></script>
 </head>
 <body>
   <div class="wrap">
@@ -406,6 +406,6 @@
     $('day').value = todayISO();
     load().catch(() => {});
   </script>
-  <script src="/tabbar.js?v=8"></script>
+  <script src="/tabbar.js?v=9"></script>
 </body>
 </html>

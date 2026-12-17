@@ -20,12 +20,12 @@
   .cpv-wrap { overflow-x:auto; -webkit-overflow-scrolling:touch; }
   .cpv-table { border-collapse:collapse; width:100%; min-width:560px; table-layout:fixed; font-variant-numeric:tabular-nums; }
   .cpv-table th, .cpv-table td { border:1px solid var(--border); padding:0; text-align:center; vertical-align:middle; }
-  .cpv-table thead th { background:#1f2120; color:var(--cream); font-size:.72rem; font-weight:700; padding:5px 2px; line-height:1.2; }
+  .cpv-table thead th { background:#0F2A1F; color:var(--cream); font-size:.72rem; font-weight:700; padding:5px 2px; line-height:1.2; }
   .cpv-table thead th.cpv-today { background:var(--gold-dark); }
   .cpv-table .cpv-name { width:84px; text-align:left; padding:4px 6px; font-size:.8rem; font-weight:700; color:var(--dark);
     background:#faf3e8; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; position:sticky; left:0; z-index:1; }
-  .cpv-table thead th.cpv-name { background:#1f2120; color:var(--cream); z-index:2; }
-  .cpv-table tbody tr > td { border-top-color:#1f2120; border-bottom-color:#1f2120; }
+  .cpv-table thead th.cpv-name { background:#0F2A1F; color:var(--cream); z-index:2; }
+  .cpv-table tbody tr > td { border-top-color:#0F2A1F; border-bottom-color:#0F2A1F; }
   .cpv-table tbody tr:nth-child(even) td.cpv-work { background:#f7f5f0; }
   .cpv-table td.cpv-work { background:#fff; height:34px; }
   .cpv-table td.cpv-tdy { box-shadow: inset 2px 0 0 var(--gold), inset -2px 0 0 var(--gold); }

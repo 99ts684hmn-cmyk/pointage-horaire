@@ -3,7 +3,7 @@
 .tx-row { display: flex; align-items: center; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--border); }
 .tx-row:last-child { border-bottom: 0; }
 .tx-row .tx-lbl { flex: 1 1 auto; font-weight: 800; color: var(--dark); font-size: 1rem; }
-.tx-row input { flex: 0 0 auto; width: 84px; border: 1.5px solid var(--border); border-radius: 10px; background: #F1EFFA;
+.tx-row input { flex: 0 0 auto; width: 84px; border: 1.5px solid var(--border); border-radius: 10px; background: #E5F2EA;
   font-family: inherit; font-size: 1.05rem; font-weight: 700; color: var(--dark); padding: 9px 10px; text-align: center; }
 .tx-row.wide { flex-direction: column; align-items: stretch; gap: 8px; }
 .tx-row.wide input { width: 100%; text-align: left; font-weight: 600; }
@@ -15,7 +15,7 @@
 .tx-note:last-child { border-bottom: 0; }
 .tx-note label { display: block; font-weight: 800; color: var(--dark); font-size: .98rem; margin-bottom: 8px; }
 .tx-note textarea, .tx-auteur input { width: 100%; min-height: 64px; border: 1.5px solid var(--border); border-radius: 10px;
-  background: #F1EFFA; padding: 10px 12px; font-family: inherit; font-size: 1rem; color: var(--dark); line-height: 1.5; resize: vertical; }
+  background: #E5F2EA; padding: 10px 12px; font-family: inherit; font-size: 1rem; color: var(--dark); line-height: 1.5; resize: vertical; }
 .tx-auteur { margin-top: 18px; }
 .tx-auteur label { display: block; font-weight: 800; color: var(--dark); margin-bottom: 6px; }
 .tx-auteur input { min-height: 0; }

@@ -820,7 +820,7 @@ function ensureTemplateByType(type, build) {
 }
 
 // Version de schéma/migrations appliquée à cette base (PRAGMA user_version).
-const SCHEMA_VERSION = 22;
+const SCHEMA_VERSION = 23;
 
 function seedAndMigrate() {
   const count = db.prepare('SELECT COUNT(*) c FROM templates').get().c;
@@ -1108,6 +1108,23 @@ function seedAndMigrate() {
   if (version < 22 && !freshDb) {
     db.prepare(`DELETE FROM sessions WHERE date >= '2026-11-11' AND substr(created_at, 1, 10) = '2026-11-10'
       AND NOT EXISTS (SELECT 1 FROM completions c WHERE c.session_id = sessions.id AND c.is_done = 1)`).run();
+  }
+  // Migration 23 : ouvrir une ancienne check-list (rapports) lui ajoutait, NON
+  // cochées, les tâches créées depuis (ex. « Aspi sur les tapis », ajoutée le
+  // 13/12, apparaissait décochée dans toutes les ouvertures d'avant). On retire
+  // ces lignes jamais cochées dont la tâche a été créée après la fin du jour
+  // de service (bascule 2h Paris ≈ 01:00 UTC le lendemain ; semaine + 7 j
+  // lundi 8h pour WEEKLY_MONDAY). Les vraies coches ne sont jamais touchées.
+  if (version < 23 && !freshDb) {
+    db.prepare(`DELETE FROM completions WHERE id IN (
+      SELECT c.id FROM completions c
+        JOIN sessions s ON s.id = c.session_id
+        JOIN templates t ON t.id = s.template_id
+        JOIN tasks k ON k.id = c.task_id
+      WHERE c.is_done = 0 AND c.done_at IS NULL AND k.created_at IS NOT NULL
+        AND k.created_at >= CASE WHEN t.reset_mode = 'WEEKLY_MONDAY'
+          THEN date(s.date, '+7 day') || 'T07:00:00'
+          ELSE date(s.date, '+1 day') || 'T01:00:00' END)`).run();
   }
   db.pragma('user_version = ' + SCHEMA_VERSION);
 }

@@ -67,28 +67,112 @@ let customName = '';
 const CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>';
 
 async function fetchSession() {
-  const r = await fetch(`api/sessions/${encodeURIComponent(sessionId)}`);
-  if (!r.ok) { content.innerHTML = '<div class="empty">Session introuvable.</div>'; return; }
-  session = await r.json();
+  let r;
+  try {
+    r = await fetch(`api/sessions/${encodeURIComponent(sessionId)}`, { cache: 'no-store' });
+  } catch (e) {
+    if (!session) content.innerHTML = '<div class="empty">Pas de réseau : impossible de charger la check-list.</div>';
+    return;
+  }
+  if (!r.ok) { if (!session) content.innerHTML = '<div class="empty">Session introuvable.</div>'; return; }
+  const fresh = await r.json();
+  // Une coche pas encore enregistrée garde l'état affiché (sinon elle
+  // « sauterait » le temps que l'envoi aboutisse).
+  for (const t of fresh.tasks || []) if (pending.has(t.id)) t.isDone = pending.get(t.id);
+  session = fresh;
   loadStaff(session.category);
   render();
+}
+
+// --- Enregistrement fiable des coches -------------------------------------
+// Avant : la coche s'affichait tout de suite et l'envoi au serveur n'était
+// jamais vérifié. Sur un téléphone au réseau faible, l'envoi pouvait échouer
+// sans rien dire : la tâche paraissait cochée (on pouvait même finaliser),
+// mais elle était restée décochée en base. Désormais chaque coche est renvoyée
+// jusqu'à ce que le serveur confirme, un bandeau prévient tant que ce n'est
+// pas fait, et la finalisation attend que tout soit enregistré.
+const pending = new Map(); // taskId → état voulu, pas encore confirmé
+let retryTimer = null;
+let retryDelay = 1000;
+let flushing = null;
+
+async function sendToggle(taskId, isDone) {
+  const r = await fetch(`api/sessions/${encodeURIComponent(sessionId)}`, {
+    method: 'PATCH', headers: { 'Content-Type': 'application/json' }, cache: 'no-store',
+    body: JSON.stringify({ action: 'toggle_task', taskId, isDone }),
+  });
+  if (r.status === 400 || r.status === 404) return 'gone'; // tâche/session supprimée : inutile d'insister
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return 'ok';
+}
+
+// Envoie toutes les coches en attente (la plus récente pour chaque tâche).
+function flushPending() {
+  if (flushing) return flushing;
+  flushing = (async () => {
+    for (const [taskId, isDone] of [...pending]) {
+      try {
+        await sendToggle(taskId, isDone);
+        // Retirée seulement si personne n'a re-touché la tâche entre-temps.
+        if (pending.get(taskId) === isDone) pending.delete(taskId);
+      } catch (e) { /* réessayé plus tard */ }
+    }
+    flushing = null;
+    renderSaveBanner();
+    if (pending.size) {
+      clearTimeout(retryTimer);
+      retryTimer = setTimeout(flushPending, retryDelay);
+      retryDelay = Math.min(retryDelay * 2, 15000);
+    } else {
+      retryDelay = 1000;
+    }
+    return pending.size === 0;
+  })();
+  return flushing;
+}
+
+function renderSaveBanner() {
+  let b = document.getElementById('save-banner');
+  if (!pending.size) { if (b) b.remove(); return; }
+  if (!b) {
+    b = document.createElement('div');
+    b.id = 'save-banner';
+    b.setAttribute('role', 'status');
+    b.style.cssText = 'position:sticky;top:0;z-index:50;margin:0 0 10px;padding:10px 14px;border-radius:10px;background:#FFF4E5;border:1px solid #F0B35B;color:#7A4B00;font-size:.85rem;font-weight:700;';
+    content.parentNode.insertBefore(b, content);
+  }
+  const n = pending.size;
+  b.textContent = `⚠️ Réseau faible : ${n} coche${n > 1 ? 's' : ''} pas encore enregistrée${n > 1 ? 's' : ''}. Nouvel essai automatique… Garde la page ouverte.`;
 }
 
 async function toggleTask(taskId, isDone) {
   const t = session.tasks.find((x) => x.id === taskId);
   if (t) { t.isDone = isDone; t.doneAt = isDone ? new Date().toISOString() : null; }
+  pending.set(taskId, isDone);
   render();
   // Dernière tâche cochée → on propose directement la clôture (choix du nom),
   // sans avoir à taper « Finaliser ».
   const allDone = session.tasks.length > 0 && session.tasks.every((x) => x.isDone);
   if (isDone && allDone && session.status !== 'TERMINE') openFinalize();
-  await fetch(`api/sessions/${encodeURIComponent(sessionId)}`, {
-    method: 'PATCH', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ action: 'toggle_task', taskId, isDone }),
-  });
+  await flushPending();
+  if (pending.size) renderSaveBanner();
 }
 
+// Retour sur la page (téléphone sorti de veille, autre onglet) : on renvoie
+// ce qui reste en attente, puis on recharge l'état réel (coches faites sur un
+// autre téléphone entre-temps).
+document.addEventListener('visibilitychange', async () => {
+  if (document.hidden || !sessionId) return;
+  if (pending.size) await flushPending();
+  if (!overlay.classList.contains('show')) fetchSession();
+});
+window.addEventListener('online', () => { if (pending.size) { retryDelay = 1000; flushPending(); } });
+window.addEventListener('beforeunload', (e) => {
+  if (pending.size) { e.preventDefault(); e.returnValue = ''; }
+});
+
 async function reopen() {
+  if (pending.size) await flushPending();
   await fetch(`api/sessions/${encodeURIComponent(sessionId)}`, {
     method: 'PATCH', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ action: 'reopen' }),
@@ -99,10 +183,43 @@ async function reopen() {
 async function finalize() {
   const name = selectedEmp || customName.trim();
   if (!name) return;
-  await fetch(`api/sessions/${encodeURIComponent(sessionId)}`, {
-    method: 'PATCH', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ action: 'complete', completedBy: name }),
-  });
+  const btn = modal.querySelector('#confirm');
+  const msg = (txt) => {
+    let m = modal.querySelector('#fin-msg');
+    if (!m) { m = document.createElement('p'); m.id = 'fin-msg'; m.style.cssText = 'color:#B42318;font-size:.85rem;font-weight:700;margin:8px 0 0'; modal.appendChild(m); }
+    m.textContent = txt;
+  };
+  if (btn) { btn.disabled = true; btn.textContent = 'Enregistrement…'; }
+  // 1) Toutes les coches doivent être enregistrées avant de finaliser.
+  const saved = pending.size ? await flushPending() : true;
+  if (!saved) {
+    if (btn) { btn.disabled = false; btn.textContent = 'Confirmer'; }
+    msg('Certaines coches ne sont pas encore enregistrées (réseau). Réessaie dans un instant.');
+    return;
+  }
+  // 2) On vérifie l'état réel côté serveur (coche décochée sur un autre téléphone…).
+  try {
+    const r = await fetch(`api/sessions/${encodeURIComponent(sessionId)}`, { cache: 'no-store' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const fresh = await r.json();
+    const left = (fresh.tasks || []).filter((t) => !t.isDone);
+    if (left.length) {
+      session = fresh; render();
+      if (btn) { btn.disabled = false; btn.textContent = 'Confirmer'; }
+      msg(`Il reste ${left.length} tâche${left.length > 1 ? 's' : ''} non cochée${left.length > 1 ? 's' : ''} : ${left.slice(0, 3).map((t) => t.title).join(', ')}${left.length > 3 ? '…' : ''}`);
+      return;
+    }
+    // 3) Finalisation, vérifiée elle aussi.
+    const c = await fetch(`api/sessions/${encodeURIComponent(sessionId)}`, {
+      method: 'PATCH', headers: { 'Content-Type': 'application/json' }, cache: 'no-store',
+      body: JSON.stringify({ action: 'complete', completedBy: name }),
+    });
+    if (!c.ok) throw new Error('HTTP ' + c.status);
+  } catch (e) {
+    if (btn) { btn.disabled = false; btn.textContent = 'Confirmer'; }
+    msg('Pas de réseau : la check-list n\'est pas encore finalisée. Réessaie dans un instant.');
+    return;
+  }
   overlay.classList.remove('show');
   celebrate(name);
   fetchSession();

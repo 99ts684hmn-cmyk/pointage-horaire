@@ -101,12 +101,21 @@
         b.classList.add('busy');
         const cb = b.querySelector('.cb');
         cb.textContent = '✓'; cb.style.background = 'var(--green, #2e8b57)'; cb.style.borderColor = 'var(--green, #2e8b57)';
-        try {
-          await fetch(`${API}api/sessions/${encodeURIComponent(s.id)}`, {
-            method: 'PATCH', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'toggle_task', taskId: b.dataset.task, isDone: true }),
-          });
-        } catch (e) { /* le rechargement ci-dessous remettra l'état réel */ }
+        // Envoi vérifié, avec 2 nouveaux essais si le réseau flanche ; en cas
+        // d'échec, le rechargement ci-dessous remet l'état réel (case vide) et
+        // un message le signale, au lieu d'une coche affichée mais perdue.
+        let saved = false;
+        for (let i = 0; i < 3 && !saved; i++) {
+          if (i) await new Promise((ok) => setTimeout(ok, 1500 * i));
+          try {
+            const r = await fetch(`${API}api/sessions/${encodeURIComponent(s.id)}`, {
+              method: 'PATCH', headers: { 'Content-Type': 'application/json' }, cache: 'no-store',
+              body: JSON.stringify({ action: 'toggle_task', taskId: b.dataset.task, isDone: true }),
+            });
+            saved = r.ok || r.status === 400 || r.status === 404;
+          } catch (e) { /* nouvel essai */ }
+        }
+        if (!saved) alert('Réseau faible : la coche n\'a pas pu être enregistrée. Réessaie dans un instant.');
         await refresh();
         // Prévient la page (ex. cartes des check-lists) qu'une coche a changé.
         document.dispatchEvent(new CustomEvent('menage-updated'));

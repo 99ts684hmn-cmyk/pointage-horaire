@@ -108,6 +108,20 @@ function taskRunsOn(t, dow, date) {
   return t.weeks.split(',').map((n) => parseInt(n, 10)).includes(occurrence);
 }
 
+// Une session passée (jour de service terminé, ou semaine terminée pour
+// WEEKLY_MONDAY) est figée : on ne lui ajoute plus les tâches créées depuis.
+// Sinon, ouvrir un ancien rapport y ajoutait, non cochées, des tâches qui
+// n'existaient pas encore ce jour-là (la liste paraissait « décochée »).
+function sessionIsPast(template, session) {
+  if (template.reset_mode === 'WEEKLY_MONDAY') return session.date < mondayAnchor();
+  return session.date < businessToday();
+}
+function syncCompletions(template, session) {
+  if (sessionIsPast(template, session)) return;
+  if (template.reset_mode !== 'WEEKLY_CARRY_OVER') ensureCompletions(session.id, template.id);
+  else ensureWeeklyCompletions(session.id, template.id, session.date);
+}
+
 function createSession(template, date, todayDow) {
   const tasks = qTemplateTasks.all(template.id);
   let taskData = [];
@@ -119,8 +133,11 @@ function createSession(template, date, todayDow) {
     const prevDate = getPreviousDate(date);
     const prevSession = qSessionByTmplDate.get(template.id, prevDate);
     if (prevSession) {
+      // Seules les tâches encore actives sont reportées : une tâche supprimée
+      // dans l'admin ne doit pas se reporter (invisible) de jour en jour.
+      const active = new Set(tasks.map((t) => t.id));
       for (const tc of qCompletions.all(prevSession.id)) {
-        if (!tc.is_done && !included.has(tc.task_id)) {
+        if (!tc.is_done && active.has(tc.task_id) && !included.has(tc.task_id)) {
           carried.push({ taskId: tc.task_id, originalDate: tc.original_date || prevDate });
           included.add(tc.task_id);
         }
@@ -176,8 +193,7 @@ function sessionSummary(template, date, todayDow, weekDate) {
     const sessDate = template.reset_mode === 'WEEKLY_MONDAY' ? weekDate : date;
     let session = qSessionByTmplDate.get(template.id, sessDate);
     if (!session) session = createSession(template, sessDate, getDayOfWeek(sessDate));
-    if (template.reset_mode !== 'WEEKLY_CARRY_OVER') ensureCompletions(session.id, template.id);
-    else ensureWeeklyCompletions(session.id, template.id, sessDate);
+    syncCompletions(template, session);
     const comps = qActiveCompletions.all(session.id);
     const totalTasks = comps.length;
     const doneTasks = comps.filter((c) => c.is_done).length;
@@ -211,8 +227,7 @@ app.get('/api/sessions/:id', (req, res) => {
   const session = qSessionById.get(req.params.id);
   if (!session) return res.status(404).json({ error: 'Session introuvable' });
   const template = db.prepare('SELECT * FROM templates WHERE id = ?').get(session.template_id);
-  if (template.reset_mode !== 'WEEKLY_CARRY_OVER') ensureCompletions(session.id, template.id);
-  else ensureWeeklyCompletions(session.id, template.id, session.date);
+  syncCompletions(template, session);
   const tmplTasks = qTemplateTasks.all(session.template_id);
   const byId = new Map(tmplTasks.map((t) => [t.id, t]));
   const comps = qCompletions.all(session.id);
@@ -238,7 +253,9 @@ app.get('/api/sessions/:id', (req, res) => {
       return a.order - b.order;
     });
   } else {
-    tasks = tmplTasks.map((task) => {
+    // Uniquement les tâches de CETTE session (une session passée ne reçoit pas
+    // les tâches créées après coup ; une session du jour les a toutes).
+    tasks = tmplTasks.filter((task) => comps.some((x) => x.task_id === task.id)).map((task) => {
       const c = comps.find((x) => x.task_id === task.id);
       return {
         id: task.id, title: task.title, order: task.ord, dayOfWeek: task.day_of_week ?? null, dayLabel: null,
@@ -266,6 +283,8 @@ app.patch('/api/sessions/:id', (req, res) => {
 
   if (body.action === 'toggle_task') {
     const { taskId, isDone } = body;
+    const task = db.prepare('SELECT id FROM tasks WHERE id = ? AND template_id = ?').get(String(taskId || ''), session.template_id);
+    if (!task) return res.status(400).json({ error: 'Tâche inconnue' });
     const c = db.prepare('SELECT id FROM completions WHERE session_id = ? AND task_id = ?').get(sessionId, taskId);
     if (c) {
       db.prepare('UPDATE completions SET is_done = ?, done_at = ? WHERE id = ?')
@@ -464,7 +483,9 @@ app.get('/api/reports', (req, res) => {
     ORDER BY s.date DESC, s.created_at DESC`;
   const rows = db.prepare(sql).all(...args);
   const out = rows.map((s) => {
-    const comps = qCompletions.all(s.id);
+    // Mêmes règles que la liste du jour : les tâches supprimées ne comptent pas
+    // (sinon un rapport « 20/33 » pour une liste entièrement cochée).
+    const comps = qActiveCompletions.all(s.id);
     const total = comps.length;
     const done = comps.filter((c) => c.is_done).length;
     return {

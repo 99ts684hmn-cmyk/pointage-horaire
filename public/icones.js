@@ -15,7 +15,7 @@
 
   function swapIcons(root) {
     if (root.closest && root.closest('#planning-view-panel,#cuisine-planning')) return;
-    root.querySelectorAll('.tile .ic:not([data-lu]), .tabbar .ti:not([data-lu]), .clcard .icon:not([data-lu]), .shead .icon:not([data-lu]), .acc-head .ic:not([data-lu])').forEach((el) => {
+    root.querySelectorAll('.tile .ic:not([data-lu]), .tabbar .ti:not([data-lu]), .sidenav .ti:not([data-lu]), .clcard .icon:not([data-lu]), .shead .icon:not([data-lu]), .acc-head .ic:not([data-lu])').forEach((el) => {
       const e = clean(el.textContent);
       const n = el.dataset.icon || TILE[e] || EMOJI[e];
       if (n && ICONS[n]) { el.innerHTML = svg(n); el.dataset.lu = n; }

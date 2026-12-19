@@ -6,6 +6,7 @@
 //  - Relevé cellule de refroidissement : +63 °C → moins de 10 °C en moins de 2 h.
 //  - Relevé congélation : produits congelés, dates et sortie du congélateur.
 //  - Contrôle livraison : fournisseur, photo de la température, photo du bon de livraison.
+//  - Étiquette du jour : photo de l'étiquette d'origine des produits ouverts (viandes, poissons…).
 // Repris de l'appli Resto Gestion (même fonctionnement), pour un seul restaurant.
 // Tables dans la base check-lists (checklist.db), créées si absentes : aucune
 // donnée existante n'est modifiée.
@@ -114,6 +115,20 @@ db.exec(`
     updated_at    TEXT
   );
   CREATE INDEX IF NOT EXISTS idx_livraison_date ON livraison_releves(date);
+
+  -- Étiquette du jour : une photo d'étiquette(s) de traçabilité. photo : nom du
+  -- fichier image, rangé dans le même dossier que les photos de livraison.
+  CREATE TABLE IF NOT EXISTS etiquette_releves (
+    id            TEXT PRIMARY KEY,
+    date          TEXT NOT NULL,
+    heure         TEXT,
+    photo         TEXT,
+    produit       TEXT,
+    visa          TEXT,
+    created_at    TEXT NOT NULL,
+    updated_at    TEXT
+  );
+  CREATE INDEX IF NOT EXISTS idx_etiquette_date ON etiquette_releves(date);
 `);
 // Migration : catégorie du produit congelé (sert à calculer la date de fin de vie).
 if (!db.prepare('PRAGMA table_info(congel_releves)').all().some((c) => c.name === 'categorie')) {
@@ -498,10 +513,13 @@ function imageExt(buf) {
 }
 const photoPath = (file) => path.join(LIVRAISON_PHOTOS_DIR, path.basename(file));
 const photoOk = (file) => typeof file === 'string' && PHOTO_FILE_RE.test(file) && fs.existsSync(photoPath(file));
-// Efface le fichier d'une photo qui n'est plus utilisée par aucune livraison.
+// Une photo encore rattachée à une livraison ou à une étiquette du jour ?
+const photoUtilisee = (file) => !!(db.prepare('SELECT 1 FROM livraison_releves WHERE photo_temp = ? OR photo_bl = ? LIMIT 1').get(file, file)
+  || db.prepare('SELECT 1 FROM etiquette_releves WHERE photo = ? LIMIT 1').get(file));
+// Efface le fichier d'une photo qui n'est plus utilisée par aucune livraison ni étiquette.
 function removeLivPhoto(file) {
   if (!file || !PHOTO_FILE_RE.test(file)) return;
-  if (db.prepare('SELECT 1 FROM livraison_releves WHERE photo_temp = ? OR photo_bl = ? LIMIT 1').get(file, file)) return;
+  if (photoUtilisee(file)) return;
   try { fs.unlinkSync(photoPath(file)); } catch (e) { /* déjà absente */ }
 }
 
@@ -518,9 +536,16 @@ function purgeLivraisonPhotos() {
       db.prepare('UPDATE livraison_releves SET photo_temp = NULL, photo_bl = NULL WHERE id = ?').run(r.id);
       removeLivPhoto(r.t); removeLivPhoto(r.b);
     }
+    // Même règle pour les étiquettes du jour : photo effacée après 12 mois, fiche gardée.
+    const vieillesEt = db.prepare('SELECT id, photo FROM etiquette_releves WHERE date < ? AND photo IS NOT NULL').all(limite);
+    for (const r of vieillesEt) {
+      db.prepare('UPDATE etiquette_releves SET photo = NULL WHERE id = ?').run(r.id);
+      removeLivPhoto(r.photo);
+    }
     if (!fs.existsSync(LIVRAISON_PHOTOS_DIR)) return;
     const utilisees = new Set();
     db.prepare('SELECT photo_temp AS t, photo_bl AS b FROM livraison_releves').all().forEach((r) => { utilisees.add(r.t); utilisees.add(r.b); });
+    db.prepare('SELECT photo FROM etiquette_releves').all().forEach((r) => utilisees.add(r.photo));
     const avant = Date.now() - 2 * 24 * 3600 * 1000;
     for (const f of fs.readdirSync(LIVRAISON_PHOTOS_DIR)) {
       if (!PHOTO_FILE_RE.test(f) || utilisees.has(f)) continue;
@@ -625,6 +650,55 @@ router.delete('/api/releves/livraisons/:id', (req, res) => {
 });
 
 // =============================================================================
+//  Étiquette du jour
+// =============================================================================
+// À chaque produit ouvert (viandes, poissons…), l'équipe photographie son étiquette d'origine. La photo est
+// envoyée comme celles des livraisons (POST /api/releves/livraisons/photo, même
+// dossier, même réduction, effacée au bout de 12 mois), puis la fiche est
+// enregistrée avec son nom.
+const ET_COLS = 'id, date, heure, photo, produit, visa, created_at AS createdAt, updated_at AS updatedAt';
+function etiquetteFields(b, old) {
+  const date = isDate(b.date) ? b.date : todayParis();
+  if (date > todayParis()) return { error: 'Date dans le futur' };
+  // Une fiche dont la photo a été effacée (plus de 12 mois) reste modifiable.
+  const photo = old && !b.photo && !old.photo ? null : b.photo;
+  if (photo !== null && !photoOk(photo)) return { error: "Prenez la photo de l'étiquette" };
+  return { v: [date, isHeure(b.heure) ? b.heure : null, photo, text(b.produit, 120), text(b.visa, 60)] };
+}
+
+router.get('/api/releves/etiquettes', (req, res) => {
+  const mois = isMois(req.query.mois) ? req.query.mois : todayParis().slice(0, 7);
+  const list = db.prepare(`SELECT ${ET_COLS} FROM etiquette_releves WHERE date LIKE ? ORDER BY date DESC, COALESCE(heure, '') DESC, created_at DESC`)
+    .all(mois + '-%');
+  res.json({ mois, today: todayParis(), list });
+});
+router.post('/api/releves/etiquettes', (req, res) => {
+  const f = etiquetteFields(req.body || {});
+  if (f.error) return res.status(400).json({ error: f.error });
+  const id = uid();
+  db.prepare('INSERT INTO etiquette_releves (id, date, heure, photo, produit, visa, created_at) VALUES (?,?,?,?,?,?,?)')
+    .run(id, ...f.v, nowISO());
+  res.status(201).json({ ok: true, id });
+});
+router.put('/api/releves/etiquettes/:id', (req, res) => {
+  const old = db.prepare('SELECT photo FROM etiquette_releves WHERE id = ?').get(req.params.id);
+  if (!old) return res.status(404).json({ error: 'Étiquette introuvable' });
+  const f = etiquetteFields(req.body || {}, old);
+  if (f.error) return res.status(400).json({ error: f.error });
+  db.prepare('UPDATE etiquette_releves SET date = ?, heure = ?, photo = ?, produit = ?, visa = ?, updated_at = ? WHERE id = ?')
+    .run(...f.v, nowISO(), req.params.id);
+  if (old.photo !== f.v[2]) removeLivPhoto(old.photo);
+  res.json({ ok: true });
+});
+router.delete('/api/releves/etiquettes/:id', (req, res) => {
+  const row = db.prepare('SELECT photo FROM etiquette_releves WHERE id = ?').get(req.params.id);
+  if (!row) return res.json({ ok: true, deleted: 0 });
+  db.prepare('DELETE FROM etiquette_releves WHERE id = ?').run(req.params.id);
+  removeLivPhoto(row.photo);
+  res.json({ ok: true, deleted: 1 });
+});
+
+// =============================================================================
 //  Résumé du jour (sous-titres des tuiles)
 // =============================================================================
 router.get('/api/releves/resume', (req, res) => {
@@ -642,6 +716,7 @@ router.get('/api/releves/resume', (req, res) => {
     refroid: { enCours },
     congel: { enStock: stock.length, depasses: stock.filter((r) => r.d && r.d < today).length },
     livraisons: { aujourdhui: db.prepare('SELECT COUNT(*) n FROM livraison_releves WHERE date = ?').get(today).n },
+    etiquettes: { aujourdhui: db.prepare('SELECT COUNT(*) n FROM etiquette_releves WHERE date = ?').get(today).n },
   });
 });
 

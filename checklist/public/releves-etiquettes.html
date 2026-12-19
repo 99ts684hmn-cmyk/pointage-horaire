@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Bœuf & Cow — Étiquette du jour</title>
+  <link rel="stylesheet" href="styles.css?v=30">
+  <link rel="stylesheet" href="releves.css?v=5">
+  <link rel="stylesheet" href="/missions.css?v=3">
+  <script src="/icones.js?v=4" defer></script>
+  <style>
+    .et-photo { grid-template-columns: 1fr; max-width: 340px; margin-left: auto; margin-right: auto; }
+    .et-photo .lv-shot { aspect-ratio: 4 / 3; }
+    .et-day { font-size: .8rem; font-weight: 800; color: var(--muted); margin: 16px 2px 0; text-transform: none; }
+    .et-day:first-child { margin-top: 4px; }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="nav-inner">
+      <div class="brand">
+        <div class="logo">B</div>
+        <span class="name">Bœuf <span class="amp">&amp;</span> Cow</span>
+        <span class="tag">Étiquettes</span>
+      </div>
+      <nav class="nav-links">
+        <a href="cuisine-accueil.html" class="back">🍳 Cuisine</a>
+        <a href="releves.html">🌡️ Relevés</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <a class="link-back" href="releves.html">← Relevés</a>
+    <h1 class="page-title" style="margin-top:8px">Étiquette du jour</h1>
+    <p class="page-sub">À chaque produit ouvert (viandes, poissons…), prenez en photo son étiquette d'origine : n° de lot, DLC, provenance. Une photo par étiquette. Les photos sont gardées 12 mois.</p>
+
+    <!-- ===== Formulaire ===== -->
+    <section class="rform" id="form">
+      <h2 id="f-title">🏷️ Nouvelle étiquette</h2>
+      <div class="lv-photos et-photo">
+        <div class="lv-ph" id="ph-et">
+          <button type="button" class="lv-shot"><span class="lv-empty">📷<b>Prendre la photo</b></span></button>
+          <input type="file" accept="image/*" capture="environment" hidden>
+          <div class="lv-st"></div>
+        </div>
+      </div>
+      <label for="f-prod">Produit <span style="font-weight:600">(facultatif)</span></label>
+      <input type="text" id="f-prod" maxlength="120" placeholder="Ex. bavette, saumon, poitrine de porc" autocomplete="off">
+      <div class="r2">
+        <div><label for="f-date">Date</label><input type="date" id="f-date"></div>
+        <div><label for="f-heure">Heure</label><input type="time" id="f-heure"></div>
+      </div>
+      <label for="f-visa">Visa</label>
+      <input type="text" id="f-visa" list="team-list" maxlength="60" placeholder="Prénom" autocomplete="off">
+      <datalist id="team-list"></datalist>
+      <div class="actions">
+        <button class="btn btn-red" type="button" id="f-save">💾 Enregistrer</button>
+        <button class="btn btn-grey" type="button" id="f-cancel" hidden>Annuler la modification</button>
+        <span class="saved" id="f-msg"></span>
+      </div>
+    </section>
+
+    <div class="sec-title">📅 Étiquettes du mois</div>
+    <div class="monthbar">
+      <input type="month" id="h-mois">
+    </div>
+    <div id="hist"></div>
+  </main>
+  <script src="releves.js?v=1"></script>
+  <script>
+    const { $ } = R;
+    let today = R.iso(new Date());
+    let editId = null;
+    let cache = [];
+    let photo = null; // nom du fichier envoyé
+    // Même envoi et même dossier que les photos des livraisons.
+    const photoUrl = (f) => 'api/releves/livraisons/photo/' + encodeURIComponent(f);
+
+    // Réduit la photo (1400 px de côté au plus, JPEG) : une étiquette reste
+    // lisible, et la photo pèse environ 200 Ko au lieu de plusieurs Mo.
+    async function compressImage(file) {
+      const url = URL.createObjectURL(file);
+      try {
+        const img = await new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = url; });
+        const k = Math.min(1, 1400 / Math.max(img.naturalWidth, img.naturalHeight));
+        const c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        const blob = await new Promise((ok) => c.toBlob(ok, 'image/jpeg', 0.75));
+        return blob || file;
+      } catch (e) { return file; } finally { URL.revokeObjectURL(url); }
+    }
+
+    const box = $('ph-et');
+    const shot = box.querySelector('.lv-shot');
+    const input = box.querySelector('input[type=file]');
+    const st = box.querySelector('.lv-st');
+    function showPhoto() {
+      shot.classList.toggle('has', !!photo);
+      shot.innerHTML = photo ? `<img src="${photoUrl(photo)}" alt=""><span class="lv-redo">📷 Reprendre</span>`
+        : '<span class="lv-empty">📷<b>Prendre la photo</b></span>';
+      st.textContent = '';
+    }
+    shot.addEventListener('click', () => input.click());
+    input.addEventListener('change', async () => {
+      const file = input.files && input.files[0];
+      input.value = '';
+      if (!file) return;
+      st.textContent = '⏳ Envoi de la photo…'; st.style.color = 'var(--muted)';
+      try {
+        const blob = await compressImage(file);
+        const r = await fetch('api/releves/livraisons/photo', { method: 'POST', headers: { 'Content-Type': blob.type || 'application/octet-stream' }, body: blob });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(d.error || 'Erreur');
+        photo = d.file;
+        showPhoto();
+      } catch (e) {
+        st.textContent = '⚠️ Photo non envoyée : ' + e.message + '. Réessayez.'; st.style.color = 'var(--danger)';
+      }
+    });
+
+    function resetForm() {
+      editId = null;
+      $('f-title').textContent = '🏷️ Nouvelle étiquette';
+      $('f-cancel').hidden = true;
+      $('f-date').value = today; $('f-date').max = today;
+      $('f-heure').value = R.nowHM();
+      $('f-prod').value = '';
+      $('f-visa').value = R.who.get();
+      photo = null; showPhoto();
+    }
+    function fill(r) {
+      editId = r.id;
+      $('f-title').textContent = '✏️ Modifier l\'étiquette';
+      $('f-cancel').hidden = false;
+      $('f-prod').value = r.produit || ''; $('f-date').value = r.date; $('f-heure').value = r.heure || '';
+      $('f-visa').value = r.visa || R.who.get();
+      photo = r.photo; showPhoto();
+      $('f-msg').textContent = '';
+      $('form').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    $('f-cancel').addEventListener('click', resetForm);
+    $('f-save').addEventListener('click', async () => {
+      const body = { photo, produit: $('f-prod').value.trim(), date: $('f-date').value, heure: $('f-heure').value, visa: $('f-visa').value.trim() };
+      const ancienne = editId && cache.find((r) => r.id === editId);
+      if (!body.photo && !(ancienne && !ancienne.photo)) { alert('Prenez la photo de l\'étiquette.'); return; }
+      if (!body.visa) { alert('Indiquez votre prénom (visa).'); $('f-visa').focus(); return; }
+      $('f-save').disabled = true;
+      try {
+        await R.json('api/releves/etiquettes' + (editId ? '/' + encodeURIComponent(editId) : ''), { method: editId ? 'PUT' : 'POST', body });
+        R.who.set(body.visa);
+        resetForm();
+        $('f-msg').textContent = '✅ Étiquette enregistrée';
+        load();
+      } catch (e) { alert('Enregistrement impossible : ' + e.message); }
+      $('f-save').disabled = false;
+    });
+
+    // Photo en plein écran : un toucher la referme.
+    function zoom(file) {
+      const v = document.createElement('div');
+      v.className = 'lv-view';
+      v.innerHTML = `<img src="${photoUrl(file)}" alt=""><button type="button" aria-label="Fermer">✕</button>`;
+      v.addEventListener('click', () => v.remove());
+      document.body.appendChild(v);
+    }
+    const thumb = (f) => (f
+      ? `<button type="button" data-zoom="${esc(f)}" title="Voir la photo"><img src="${photoUrl(f)}" alt="" loading="lazy"></button>`
+      : '<button type="button" class="lv-gone" disabled title="Photo effacée (plus de 12 mois)">Photo<br>effacée</button>');
+
+    async function load() {
+      let m = $('h-mois').value;
+      let d;
+      try { d = await R.json('api/releves/etiquettes' + (m ? '?mois=' + m : '')); } catch (e) { $('hist').innerHTML = '<div class="empty">Impossible de charger les étiquettes.</div>'; return; }
+      today = d.today; m = d.mois; $('h-mois').value = m; $('h-mois').max = today.slice(0, 7);
+      if (!editId) $('f-date').max = today;
+      cache = d.list;
+      let jour = null;
+      $('hist').innerHTML = d.list.length ? d.list.map((r) => {
+        const titre = r.date !== jour ? `<div class="et-day">${r.date === today ? 'Aujourd\'hui' : R.longDate(r.date).replace(/^./, (c) => c.toUpperCase())}</div>` : '';
+        jour = r.date;
+        return `${titre}<div class="lv-item">
+          <div class="lv-thumbs">${thumb(r.photo)}</div>
+          <div class="lv-m">
+            <div class="n">${r.produit ? esc(r.produit) : 'Étiquette'}</div>
+            <div class="s">${r.heure ? r.heure : ''}${r.heure && r.visa ? ' · ' : ''}${r.visa ? esc(r.visa) : ''}</div>
+          </div>
+          <div class="lv-btns"><button class="x" type="button" data-edit="${esc(r.id)}" title="Modifier">✏️</button><button class="x" type="button" data-del="${esc(r.id)}" title="Supprimer">✕</button></div>
+        </div>`;
+      }).join('') : '<div class="hist-empty">Aucune étiquette enregistrée ce mois-ci.</div>';
+      document.querySelectorAll('[data-zoom]').forEach((b) => b.addEventListener('click', () => zoom(b.dataset.zoom)));
+      document.querySelectorAll('[data-edit]').forEach((b) => b.addEventListener('click', () => fill(cache.find((r) => r.id === b.dataset.edit))));
+      document.querySelectorAll('[data-del]').forEach((b) => b.addEventListener('click', async () => {
+        if (!confirm('Supprimer cette étiquette et sa photo ?')) return;
+        await fetch('api/releves/etiquettes/' + encodeURIComponent(b.dataset.del), { method: 'DELETE' });
+        if (editId === b.dataset.del) resetForm();
+        load();
+      }));
+    }
+    $('h-mois').addEventListener('change', load);
+
+    R.loadTeam('team-list');
+    resetForm();
+    load();
+  </script>
+  <script src="/tabbar.js?v=10"></script>
+</body>
+</html>

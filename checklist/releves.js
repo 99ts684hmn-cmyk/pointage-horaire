@@ -6,7 +6,7 @@
 //  - Relevé cellule de refroidissement : +63 °C → moins de 10 °C en moins de 2 h.
 //  - Relevé congélation : produits congelés, dates et sortie du congélateur.
 //  - Contrôle livraison : fournisseur, photo de la température, photo du bon de livraison.
-//  - Étiquette du jour : photo des étiquettes de traçabilité du jour.
+//  - Étiquette du jour : photo de l'étiquette d'origine des produits ouverts (viandes, poissons…).
 // Repris de l'appli Resto Gestion (même fonctionnement), pour un seul restaurant.
 // Tables dans la base check-lists (checklist.db), créées si absentes : aucune
 // donnée existante n'est modifiée.
@@ -652,7 +652,7 @@ router.delete('/api/releves/livraisons/:id', (req, res) => {
 // =============================================================================
 //  Étiquette du jour
 // =============================================================================
-// L'équipe photographie les étiquettes de traçabilité du jour. La photo est
+// À chaque produit ouvert (viandes, poissons…), l'équipe photographie son étiquette d'origine. La photo est
 // envoyée comme celles des livraisons (POST /api/releves/livraisons/photo, même
 // dossier, même réduction, effacée au bout de 12 mois), puis la fiche est
 // enregistrée avec son nom.

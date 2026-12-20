@@ -97,8 +97,9 @@
       $('f-title').textContent = '❄️ Nouveau refroidissement';
       $('f-cancel').hidden = true;
       $('f-date').value = today; $('f-date').max = today;
-      ['f-qte', 'f-produit', 'f-td', 'f-hf', 'f-tf', 'f-act'].forEach((id) => { $(id).value = ''; });
+      ['f-qte', 'f-produit', 'f-hf', 'f-tf', 'f-act'].forEach((id) => { $(id).value = ''; });
       $('f-hd').value = R.nowHM();
+      $('f-td').value = '70';
       $('f-visa').value = R.who.get();
       check();
     }

@@ -1341,6 +1341,25 @@ function readAvgBase() {
   return {};
 }
 
+// Moyenne de TOUTES les semaines terminées, sans tenir compte des périodes :
+// (moy_avant × sem_avant + heures depuis le 01/06) ÷ (sem_avant + sem_depuis).
+// Sert à la colonne « Moy. /sem » du planning ET à la « Moyenne générale ».
+// Retourne { empId → { avg: secondes|null, weeks } }.
+function computeOverallAverages() {
+  const lastSun = addDaysStr(mondayStr(businessDay(Date.now())), -1);
+  const { sum: sumMap, n: nMap } = computeWeeklySums(mondayStr(AVG_START), lastSun);
+  const avgBase = readAvgBase();
+  const out = {};
+  for (const id of new Set([...Object.keys(sumMap), ...Object.keys(avgBase)].map(Number))) {
+    const base = avgBase[id];
+    const bw = (base && base.weeks > 0 && Number.isFinite(base.avgH)) ? base.weeks : 0;
+    const weeks = bw + (nMap[id] || 0);
+    const total = (bw ? base.avgH * 3600 * bw : 0) + (sumMap[id] || 0);
+    out[id] = { avg: weeks ? Math.round(total / weeks) : null, weeks };
+  }
+  return out;
+}
+
 app.get('/api/admin/avg-hours', requireAdmin, (req, res) => {
   const today = businessDay(Date.now());
   // Borne haute du compteur de demis = dernière date affichée sur le planning à
@@ -1351,24 +1370,9 @@ app.get('/api/admin/avg-hours', requireAdmin, (req, res) => {
   const firstMon = mondayStr(AVG_START);
   const lastMon = addDaysStr(curMon, -7); // dernière semaine TERMINÉE
   if (lastMon < firstMon) return res.json({ start: AVG_START, averages: {} });
-  const lastSun = addDaysStr(lastMon, 6);
 
-  const { sum: sumMap, n: nMap } = computeWeeklySums(firstMon, lastSun);
-  const avgBase = readAvgBase();
-
-  const ids = new Set([...Object.keys(sumMap), ...Object.keys(avgBase)].map(Number));
   const averages = {};
-  for (const id of ids) {
-    const sum = sumMap[id] || 0;
-    const n = nMap[id] || 0;
-    const base = avgBase[id];
-    if (base && base.weeks > 0 && Number.isFinite(base.avgH)) {
-      // (moy_avant × sem_avant + heures depuis le 01/06) ÷ (sem_avant + sem_depuis)
-      averages[id] = Math.round((base.avgH * 3600 * base.weeks + sum) / (base.weeks + n));
-    } else {
-      averages[id] = n ? Math.round(sum / n) : null;
-    }
-  }
+  for (const [id, o] of Object.entries(computeOverallAverages())) averages[id] = o.avg;
 
   // Repos par salarié (utilisé par le compteur de demis ci-dessous).
   const restByEmp = {};
@@ -1407,7 +1411,8 @@ app.get('/api/admin/avg-hours', requireAdmin, (req, res) => {
 // --- Moyennes d'heures par période (tableau admin) --------------------------
 // P1 (01/01→31/05) = base historique fournie ; P2 (01/06→30/08) et
 // P3 (31/08→03/01/27) = calculées avec les mêmes règles que la Moy. /sem ;
-// Générale = fusion pondérée de tout l'échu (identique à la colonne du planning).
+// Générale = moyenne de toutes les semaines terminées, indépendante des périodes
+// (elle continue donc après la fin de P3 ; identique à la colonne du planning).
 const AVG_PERIODS = [
   { key: 'p2', from: '2026-06-01', to: '2026-08-30' },
   { key: 'p3', from: '2026-08-31', to: '2027-01-03' },
@@ -1417,7 +1422,9 @@ app.get('/api/admin/avg-periods', requireAdmin, (req, res) => {
   const P2 = computeWeeklySums(AVG_PERIODS[0].from, AVG_PERIODS[0].to);
   const P3 = computeWeeklySums(AVG_PERIODS[1].from, AVG_PERIODS[1].to);
 
-  const ids = new Set([...Object.keys(avgBase), ...Object.keys(P2.sum), ...Object.keys(P3.sum)].map(Number));
+  const overall = computeOverallAverages();
+
+  const ids = new Set([...Object.keys(overall), ...Object.keys(P2.sum), ...Object.keys(P3.sum)].map(Number));
   const rows = {};
   for (const id of ids) {
     const base = avgBase[id];
@@ -1425,12 +1432,12 @@ app.get('/api/admin/avg-periods', requireAdmin, (req, res) => {
     const bSum = bw ? base.avgH * 3600 * bw : 0;
     const s2 = P2.sum[id] || 0; const n2 = P2.n[id] || 0;
     const s3 = P3.sum[id] || 0; const n3 = P3.n[id] || 0;
-    const totW = bw + n2 + n3;
+    const all = overall[id] || { avg: null, weeks: 0 };
     rows[id] = {
       p1: bw ? Math.round(bSum / bw) : null, p1Weeks: bw,
       p2: n2 ? Math.round(s2 / n2) : null, p2Weeks: n2,
       p3: n3 ? Math.round(s3 / n3) : null, p3Weeks: n3,
-      general: totW ? Math.round((bSum + s2 + s3) / totW) : null, totalWeeks: totW,
+      general: all.avg, totalWeeks: all.weeks,
     };
   }
   res.json({
